@@ -2,12 +2,17 @@
 (() => {
   "use strict";
   const official = "https://aion2.plaync.com/api/character/";
-  const imageHosts = new Set(["assets.playnccdn.com","profileimg.plaync.com","profileimg.plaync.co.kr"]);
+  const imageHosts = new Set(["assets.playnccdn.com","profileimg.plaync.com","profileimg.plaync.co.kr","fizz-download.playnccdn.com"]);
   function image(value) {
     try {
       const url = new URL(value);
       return url.protocol === "https:" && imageHosts.has(url.hostname) && !url.username && !url.password && !url.port ? url.href : "";
     } catch { return ""; }
+  }
+  function portrait(value) {
+    if (typeof value === "string" && value.startsWith("/game_profile_images/"))
+      return image("https://profileimg.plaync.com" + value);
+    return image(value);
   }
   function requireFields(row,fields) {
     if (!row || fields.some(key=>row[key] == null)) throw new Error("The armory returned an incomplete record.");
@@ -78,7 +83,8 @@
     return {snapshot:{schemaVersion:1,source:"NCSOFT Global armory",retrievedAt:new Date().toISOString(),
       sourceUrl:official+"info?"+new URLSearchParams(common),character:{region,serverId:profile.serverId,characterId,
         name:profile.characterName,server:profile.serverName,level:profile.characterLevel,className:profile.className,race:profile.raceName,
-        legion:profile.regionName,combatPower:profile.combatPower,profileImage:image(profile.profileImage)},items}};
+        legion:profile.regionName,combatPower:profile.combatPower,
+        profileImage:portrait(profile.profileImage) || portrait(params.profileImage)},items}};
   }
   async function request(path,params,signal) {
     if (path==="./api/gear") return gear(params,signal);
@@ -89,7 +95,8 @@
       requireFields(row,["characterId","serverId","serverName","name"]);
       const name=row.name.replace(/<\/?strong>/gi,"").replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g,
         token=>({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'"}[token]));
-      return {characterId:decodeURIComponent(row.characterId),serverId:String(row.serverId),server:row.serverName,region:row.region,name};
+      return {characterId:decodeURIComponent(row.characterId),serverId:String(row.serverId),server:row.serverName,region:row.region,name,
+        profileImage:portrait(row.profileImageUrl)};
     });
     return {matches,hasMore:params.page<Number(data.pagination?.endPage || params.page)};
   }

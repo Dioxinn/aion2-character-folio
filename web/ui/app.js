@@ -2022,7 +2022,7 @@
     feedback("Loading " + profile.name + " on " + profile.server + "…");
     try {
       const {region,serverId,characterId} = profile;
-      const params = {region,serverId,characterId};
+      const params = {region,serverId,characterId,profileImage:profile.profileImage};
       if (forceRefresh) params.refresh = "1";
       const result = await armoryRequest("./api/gear",params,request.signal);
       if (gearRequest !== request) return;
