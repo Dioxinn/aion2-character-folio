@@ -6,6 +6,8 @@ Character Folio helps AION 2 Global players decide **which piece of gear to rero
 
 Open the executable on 64-bit Windows with Microsoft Edge WebView2 Runtime installed. Enter your character name, choose your Global region, then select the result on your server. The app starts with an empty roster and keeps the characters you add on your PC.
 
+The **Dark mode** switch in the upper-right corner is available from the first screen. The app follows your system appearance until you choose a theme, then remembers your choice. [Changelog](CHANGELOG.md)
+
 ## Read your equipment at a glance
 
 The **Character board** shows your weapons, armor, accessories, runes and Arcana around your character’s level, class and combat power. Select a piece to see its enchantment, breakthrough progress, and equipped Soul Binding effects. The item details also show main stats and socket contents when the armory reports them. **Ideal Lines** counts how many of the effects preferred by your selected ranking are already on the item.

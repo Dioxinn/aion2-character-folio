@@ -46,7 +46,7 @@ foreach ($name in $hashes.Keys) {
     $arguments += "/resource:$file,sdk.$name"
     if ($name -ne 'WebView2Loader.dll') { $arguments += "/reference:$file" }
 }
-$assets = @('index.html','ui/app.js','ui/armory.js','ui/data.js','engine/engine.js','ui/style.css',
+$assets = @('index.html','ui/theme.js','ui/app.js','ui/armory.js','ui/data.js','engine/engine.js','ui/style.css',
     'ui/fonts/OFL.txt','ui/fonts/InstrumentSerif-Regular.ttf','ui/fonts/BarlowCondensed-SemiBold.ttf',
     'ui/fonts/IBMPlexMono-Regular.ttf')
 foreach ($name in $assets) {
