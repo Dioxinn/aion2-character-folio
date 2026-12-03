@@ -18,8 +18,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("AION 2 Character Folio")]
 [assembly: AssemblyProduct("AION 2 Character Folio")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 internal static class Program {
     internal static readonly Assembly Package = Assembly.GetExecutingAssembly();
@@ -79,7 +79,10 @@ internal static class Program {
 
 internal sealed class Desktop : Form {
     const string Origin="https://folio.invalid/";
-    const string Csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://assets.playnccdn.com https://profileimg.plaync.com https://profileimg.plaync.co.kr; connect-src 'self'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'";
+    static readonly string[] ImageHosts={"assets.playnccdn.com","profileimg.plaync.com","profileimg.plaync.co.kr","fizz-download.playnccdn.com"};
+    static readonly string Csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' "+
+        String.Join(" ",ImageHosts.Select(host=>"https://"+host))+
+        "; connect-src 'self'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'";
     readonly WebView2 view = new WebView2();
     readonly CancellationTokenSource closing = new CancellationTokenSource();
     readonly EventWaitHandle activate = new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\Aion2CharacterFolio.Show.v1");
@@ -154,7 +157,7 @@ internal sealed class Desktop : Form {
     }
     async void Resource(object sender,CoreWebView2WebResourceRequestedEventArgs e) {
         var uri=new Uri(e.Request.Uri);
-        if (SafeHttps(uri) && new[]{"assets.playnccdn.com","profileimg.plaync.com","profileimg.plaync.co.kr"}.Contains(uri.Host) &&
+        if (SafeHttps(uri) && ImageHosts.Contains(uri.Host) &&
             e.ResourceContext==CoreWebView2WebResourceContext.Image && e.Request.Method=="GET") return;
         if (!SafeHttps(uri) || uri.Host!="folio.invalid" || e.Request.Method!="GET") {Reply(e,403,"text/plain",null);return;}
         if (!uri.AbsolutePath.StartsWith("/nc/",StringComparison.Ordinal)) {
