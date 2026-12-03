@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F3EBDC">
   <title>Soul Binding Planner · AION 2 Global</title>
+  <script src="ui/theme.js"></script>
   <link rel="stylesheet" href="ui/style.css">
   <script defer src="engine/engine.js"></script>
   <script defer src="ui/data.js"></script>
@@ -20,15 +21,21 @@
         <button id="open-upgrade" type="button" aria-pressed="false" aria-controls="upgrade-view">Upgrade path</button>
         <button id="open-guide" type="button" aria-pressed="false" aria-controls="guide-view">Class guide</button>
       </nav>
-      <details id="characters">
-        <summary><span><strong id="menu-name"></strong><small id="menu-server"></small></span><span aria-hidden="true">▾</span></summary>
-        <div id="quick-bar">
-          <label for="quick-character">Quick switch</label>
-          <select id="quick-character"><option value="">Saved characters</option></select>
-          <button id="change-character" type="button" aria-controls="character-picker" aria-expanded="false">Add New Character</button>
-          <button id="save-character" type="button" disabled>Add current character</button>
-        </div>
-      </details>
+      <div class="header-tools">
+        <details id="characters">
+          <summary><span><strong id="menu-name"></strong><small id="menu-server"></small></span><span aria-hidden="true">▾</span></summary>
+          <div id="quick-bar">
+            <label for="quick-character">Quick switch</label>
+            <select id="quick-character"><option value="">Saved characters</option></select>
+            <button id="change-character" type="button" aria-controls="character-picker" aria-expanded="false">Add New Character</button>
+            <button id="save-character" type="button" disabled>Add current character</button>
+          </div>
+        </details>
+        <label class="theme-switch" title="Dark mode">
+          <input id="dark-mode" class="sr-only" type="checkbox" role="switch">
+          <span class="theme-track" aria-hidden="true"></span><span class="theme-label">Dark mode</span>
+        </label>
+      </div>
     </header>
     <p id="profile" class="sr-only" tabindex="-1"></p>
     <section id="character-picker" class="panel" aria-labelledby="character-heading" hidden>
