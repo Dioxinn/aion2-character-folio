@@ -8,8 +8,34 @@
 
   const own = (object, key) => object != null && Object.prototype.hasOwnProperty.call(object, key);
   const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
-  const label = value => typeof value === "string" ? value.trim().replace(/[‘’]/g, "'").replace(/\s+/g," ").toLowerCase() : "";
+  function label(value) {
+    const key = typeof value === "string" ? value.trim().replace(/[‘’]/g, "'").replace(/\s+/g," ").toLowerCase() : "";
+    if (key === "restoration") return "regeneration";
+    return key === "status effect accuracy" ? "status effect chance" : key;
+  }
   const validWeight = value => Number.isFinite(value) && value >= 0;
+
+  // The armory can report more equipped lines than the basic imprint count.
+  // Count an extra line once, and never infer one solely from an item's grade.
+  function imprintCapacity(item) {
+    const base = Number(item?.subStatCount);
+    const observed = Array.isArray(item?.lines) ? item.lines.length : 0;
+    return Math.max(Number.isSafeInteger(base) ? base : 0, observed);
+  }
+
+  function imprintLimits(item, manualOnly = false) {
+    const capacity = imprintCapacity(item);
+    // Existing models rank six alternatives even on shorter ordinary items.
+    // Bracelets and comparison-only goals use the actual reported capacity.
+    const pinLimit = Math.max(6, capacity);
+    const limit = manualOnly || /^Bracelet[12]?$/.test(item?.slot) ? capacity || pinLimit : pinLimit;
+    return {capacity, limit, pinLimit};
+  }
+
+  function needsSeasonTwoWeights(item, className) {
+    return label(item?.grade) === "heroic" || imprintCapacity(item) > 6 ||
+      className === "Brawler" || className === "Fighter";
+  }
 
   function readTargets(targets, allowMinimum) {
     const wanted = new Map();
@@ -257,5 +283,5 @@
     return missWeight ? weightedChance / missWeight : null;
   }
 
-  return { rankLines, rankObserved, retryAfterMiss };
+  return { rankLines, rankObserved, retryAfterMiss, imprintCapacity, imprintLimits, needsSeasonTwoWeights };
 });

@@ -25,6 +25,7 @@
   function eligible(item,added,slot) {
     if (item.subStatRandom === false) return [false,"The armory marks these lines as fixed."];
     if (slot.startsWith("Arcana")) return [false,"Arcana skills use crafting and enchanting."];
+    if (added === true) return [false,"Bonus line. Sync eligibility has not been verified."];
     if (added === false && item.subStatRandom && ["Unique","Heroic","Epic"].includes(item.grade) &&
         item.soulBindRate != null && Number(item.soulBindRate)>=0 && Number(item.soulBindRate)<100)
       return [true,"Standard random Soul Binding line."];

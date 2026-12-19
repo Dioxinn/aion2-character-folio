@@ -1,0 +1,814 @@
+{
+  "reviewed": "2026-12-07",
+  "classes": {
+    "Assassin": {
+      "source": "https://aion2index.com/c/nae/siel/%EB%B8%94%EB%A0%88%EC%9D%B4%EB%93%9C/upgrades",
+      "slots": {
+        "Boots": {
+          "Options": {
+            "Accuracy": 3,
+            "Attack": 97,
+            "Move Speed": 100,
+            "Perfect Chance": 95
+          },
+          "Skills": {
+            "Assault Stance": 80,
+            "Exploit Weakness": 73,
+            "Rear Smite": 81
+          }
+        },
+        "SubHand": {
+          "Options": {
+            "Attack": 93,
+            "Back Attack": 9,
+            "Combat Speed": 100,
+            "Damage Boost": 100,
+            "Might": 100,
+            "Multi-hit Chance": 99,
+            "Precision": 90,
+            "Status Effect Chance": 4,
+            "Weapon Damage Boost": 100
+          }
+        },
+        "Helmet": {
+          "Options": {
+            "Attack": 94,
+            "Attack increase": 100,
+            "Critical Hit": 2,
+            "Double Chance": 100
+          },
+          "Skills": {
+            "Assault Stance": 80,
+            "Exploit Weakness": 74,
+            "Rear Smite": 81
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Heart Gore": 70,
+            "Insignia Explosion": 32,
+            "Quick Slice": 40,
+            "Savage Roar": 24
+          }
+        }
+      }
+    },
+    "Chanter": {
+      "source": "https://aion2index.com/c/nae/nezekan/pash/upgrades",
+      "slots": {
+        "Pants": {
+          "Options": {
+            "Accuracy": 4,
+            "Attack": 86,
+            "Attack increase": 99,
+            "Constitution": 0,
+            "Damage Tolerance": 96,
+            "Defense": 0,
+            "MP": 0,
+            "Perfect Chance": 95
+          },
+          "Skills": {
+            "Attack Preparation": 74,
+            "Impact Hit": 74
+          }
+        },
+        "Earring": {
+          "Options": {
+            "Accuracy": 72,
+            "Attack": 100,
+            "Critical Hit Resist": 0,
+            "HP": 1,
+            "Might": 100,
+            "Move Speed": 100,
+            "MP": 0,
+            "Natural HP Regen": 0,
+            "Precision": 97
+          },
+          "Skills": {
+            "Crossguard": 0,
+            "Impact Hit": 84
+          }
+        },
+        "Shoulder": {
+          "Skills": {
+            "Attack Preparation": 82,
+            "Impact Hit": 82,
+            "Wind's Promise": 76
+          },
+          "Options": {
+            "Attack": 93,
+            "Back Defense": 0,
+            "Constitution": 0,
+            "Critical Damage Boost": 100,
+            "Double Chance": 100,
+            "Natural MP Regen": 0
+          }
+        },
+        "Boots": {
+          "Options": {
+            "Attack": 93,
+            "Critical Damage Defense": 0,
+            "Critical Hit": 7,
+            "HP": 0,
+            "Move Speed": 100,
+            "Perfect Chance": 97
+          },
+          "Skills": {
+            "Attack Preparation": 80,
+            "Impact Hit": 80,
+            "Wind's Promise": 75
+          }
+        },
+        "Cape": {
+          "Options": {
+            "Attack": 79,
+            "Attack increase": 100,
+            "Dexterity": 0,
+            "Double Chance": 100,
+            "Evasion": 0,
+            "HP": 0,
+            "MP": 0
+          },
+          "Skills": {
+            "Attack Preparation": 74,
+            "Impact Hit": 73,
+            "Wind's Promise": 71
+          }
+        },
+        "Ring": {
+          "Skills": {
+            "Dark Crush": 83,
+            "Heat Wave Blow": 0,
+            "Onslaught": 83,
+            "Recuperation": 82,
+            "Wave Blow": 0
+          },
+          "Options": {
+            "Attack": 98,
+            "Flight Power": 0,
+            "Might": 100,
+            "Precision": 97
+          }
+        },
+        "Necklace": {
+          "Options": {
+            "Attack": 100,
+            "Combat Speed": 100,
+            "Flight Power": 0,
+            "Might": 100,
+            "Natural HP Regen": 0,
+            "Precision": 97
+          },
+          "Skills": {
+            "Attack Preparation": 84,
+            "Impact Hit": 83
+          }
+        },
+        "Helmet": {
+          "Skills": {
+            "Attack Preparation": 80,
+            "Impact Hit": 78,
+            "Wind's Promise": 75
+          },
+          "Options": {
+            "Attack": 91,
+            "Attack increase": 100,
+            "Back Defense": 0,
+            "Double Chance": 100,
+            "HP": 0,
+            "Natural HP Regen": 0
+          }
+        },
+        "Torso": {
+          "Skills": {
+            "Attack Preparation": 81,
+            "Impact Hit": 80,
+            "Wind's Promise": 76
+          },
+          "Options": {
+            "Attack": 96,
+            "Damage Boost": 100,
+            "Dexterity": 0,
+            "HP": 0,
+            "Perfect Chance": 95
+          }
+        },
+        "Gloves": {
+          "Options": {
+            "Attack": 94,
+            "Combat Speed": 100,
+            "Critical Hit Resist": 0,
+            "MP": 0,
+            "Perfect Chance": 96
+          },
+          "Skills": {
+            "Attack Preparation": 81,
+            "Impact Hit": 80,
+            "Wind's Promise": 74
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Dark Crush": 56,
+            "Incandescent Blow": 28,
+            "Onslaught": 35,
+            "Recuperation": 31
+          }
+        }
+      }
+    },
+    "Cleric": {
+      "source": "https://aion2index.com/c/naw/siel/%E8%8B%8F%E5%B0%8F%E7%B3%96/upgrades",
+      "slots": {
+        "Bracelet": {
+          "Options": {
+            "Death [Triniel]": 62,
+            "Destruction [Zikel]": 100,
+            "Freedom [Vaizel]": 25,
+            "Illusion [Kaisinel]": 100,
+            "Justice [Nezekan]": 81,
+            "Life [Yustiel]": 0,
+            "Wisdom [Lumiel]": 99
+          }
+        },
+        "Ring": {
+          "Options": {
+            "Attack": 84,
+            "Might": 100,
+            "Precision": 98
+          },
+          "Skills": {
+            "Bolt": 71,
+            "Chain of Torment": 0,
+            "Condemnation": 74,
+            "Divine Aura": 71,
+            "Earth's Retribution": 72,
+            "Healing Light": 53,
+            "Judgment Thunder": 46,
+            "Radiant Recovery": 72
+          }
+        },
+        "Torso": {
+          "Options": {
+            "Accuracy": 37,
+            "Attack": 95,
+            "Critical Hit": 46,
+            "Damage Boost": 100,
+            "Defense increase": 51,
+            "Perfect Chance": 90,
+            "Status Effect Resist": 0
+          },
+          "Skills": {
+            "Earth's Grace": 73,
+            "Empyrean Lord's Grace": 73
+          }
+        },
+        "Gloves": {
+          "Options": {
+            "Accuracy": 27,
+            "Attack": 95,
+            "Combat Speed": 100,
+            "Critical Hit": 39,
+            "Defense increase": 42,
+            "Multi-hit Resist": 0,
+            "Perfect Chance": 91
+          },
+          "Skills": {
+            "Earth's Grace": 74,
+            "Empyrean Lord's Grace": 74
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Condemnation": 31,
+            "Healing Light": 36,
+            "Judgment Thunder": 28,
+            "Radiant Recovery": 48
+          }
+        }
+      }
+    },
+    "Gladiator": {
+      "source": "https://aion2index.com/c/as/israphel/oooo/upgrades",
+      "slots": {
+        "Boots": {
+          "Options": {
+            "Attack": 92,
+            "Move Speed": 100,
+            "Perfect Chance": 96,
+            "Status Effect Resist": 1,
+            "Willpower": 0
+          },
+          "Skills": {
+            "Attack Preparation": 58,
+            "Experienced Counterstrike": 79,
+            "Impact Hit": 66,
+            "Murderous Burst": 73,
+            "Survival Stance": 1,
+            "Survival Willpower": 0
+          }
+        },
+        "Shoulder": {
+          "Options": {
+            "Accuracy": 15,
+            "Attack": 95,
+            "Critical Damage Boost": 100,
+            "Double Chance": 100
+          },
+          "Skills": {
+            "Attack Preparation": 61,
+            "Experienced Counterstrike": 80,
+            "Impact Hit": 73,
+            "Murderous Burst": 77,
+            "Survival Stance": 1
+          }
+        },
+        "Torso": {
+          "Options": {
+            "Attack": 94,
+            "Damage Boost": 100,
+            "Double Resist": 0,
+            "Perfect Chance": 95,
+            "Status Effect Resist": 7,
+            "Weapon Damage Tolerance": 7
+          },
+          "Skills": {
+            "Attack Preparation": 61,
+            "Experienced Counterstrike": 79,
+            "Identify Weakness": 17,
+            "Impact Hit": 71,
+            "Murderous Burst": 75
+          }
+        },
+        "Gloves": {
+          "Options": {
+            "Accuracy": 7,
+            "Attack": 92,
+            "Combat Speed": 100,
+            "Critical Hit": 3,
+            "Defense increase": 9,
+            "HP": 0,
+            "Perfect Chance": 96,
+            "Status Effect Resist": 0
+          },
+          "Skills": {
+            "Attack Preparation": 60,
+            "Experienced Counterstrike": 79,
+            "Impact Hit": 64,
+            "Murderous Burst": 74
+          }
+        },
+        "Helmet": {
+          "Options": {
+            "Attack": 93,
+            "Attack increase": 100,
+            "Double Chance": 100,
+            "Incoming Heal": 18,
+            "Weapon Damage Tolerance": 7
+          },
+          "Skills": {
+            "Attack Preparation": 58,
+            "Experienced Counterstrike": 79,
+            "Impact Hit": 66,
+            "Murderous Burst": 76,
+            "Survival Stance": 1
+          }
+        },
+        "Pants": {
+          "Options": {
+            "Attack": 86,
+            "Attack increase": 99,
+            "Critical Damage Defense": 0,
+            "Damage Tolerance": 88,
+            "Multi-hit Resist": 0,
+            "Perfect Chance": 95
+          },
+          "Skills": {
+            "Attack Preparation": 35,
+            "Experienced Counterstrike": 78,
+            "Impact Hit": 48,
+            "Murderous Burst": 70,
+            "Survival Stance": 0
+          }
+        },
+        "Cape": {
+          "Options": {
+            "Attack": 70,
+            "Attack increase": 99,
+            "Critical Damage Tolerance": 11,
+            "Double Chance": 100
+          },
+          "Skills": {
+            "Attack Preparation": 36,
+            "Experienced Counterstrike": 78,
+            "Identify Weakness": 2,
+            "Impact Hit": 48,
+            "Murderous Burst": 69,
+            "Survival Stance": 0
+          }
+        },
+        "MainHand": {
+          "Options": {
+            "Attack": 85,
+            "Combat Speed": 100,
+            "Damage Boost": 99,
+            "Might": 100,
+            "Multi-hit Chance": 95,
+            "Precision": 94,
+            "Status Effect Chance": 9,
+            "Weapon Damage Boost": 100
+          },
+          "Skills": {
+            "Overhead Slam": 0
+          }
+        },
+        "Necklace": {
+          "Options": {
+            "Attack": 100,
+            "Combat Speed": 100,
+            "Critical Hit": 33,
+            "Might": 100,
+            "Precision": 94
+          },
+          "Skills": {
+            "Attack Preparation": 78,
+            "Experienced Counterstrike": 80,
+            "Impact Hit": 78,
+            "Murderous Burst": 78,
+            "Survival Stance": 4
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Attack Preparation": 21,
+            "Overhead Slam": 64,
+            "Rending Blow": 29,
+            "Ruinous Blow": 26
+          }
+        }
+      }
+    },
+    "Ranger": {
+      "source": "https://aion2index.com/c/eu/israphel/Mvt/upgrades",
+      "slots": {
+        "Helmet": {
+          "Options": {
+            "Accuracy": 22,
+            "Attack": 97,
+            "Attack increase": 99,
+            "Critical Hit": 61,
+            "Double Chance": 100
+          },
+          "Skills": {
+            "Concentrated Fire": 1,
+            "Focused Eye": 78,
+            "Hunter's Resolve": 76
+          }
+        },
+        "Gloves": {
+          "Options": {
+            "Attack": 97,
+            "Combat Speed": 100,
+            "Critical Hit": 71,
+            "Perfect Chance": 95
+          },
+          "Skills": {
+            "Concentrated Fire": 2,
+            "Focused Eye": 79,
+            "Hunter's Resolve": 77
+          }
+        },
+        "Boots": {
+          "Options": {
+            "Attack": 98,
+            "Critical Hit": 69,
+            "Move Speed": 100,
+            "Perfect Chance": 95
+          },
+          "Skills": {
+            "Concentrated Fire": 1,
+            "Focused Eye": 78,
+            "Hunter's Resolve": 77
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Drill Dart": 24,
+            "Gale Arrow": 27,
+            "Snipe": 56,
+            "Tempest Shot": 55
+          }
+        }
+      }
+    },
+    "Sorcerer": {
+      "source": "https://aion2index.com/c/as/nemon/sogeki/upgrades",
+      "slots": {
+        "Helmet": {
+          "Options": {
+            "Attack": 99,
+            "Attack increase": 100,
+            "Critical Damage Defense": 0,
+            "Critical Hit": 56,
+            "Defense": 0,
+            "Double Chance": 100,
+            "Incoming Heal": 73,
+            "Natural HP Regen": 0
+          },
+          "Skills": {
+            "Robe of Flame": 79
+          }
+        },
+        "Pants": {
+          "Options": {
+            "Attack": 96,
+            "Attack increase": 100,
+            "Critical Hit": 42,
+            "Damage Tolerance": 99,
+            "Endurance": 17,
+            "Natural HP Regen": 0,
+            "Perfect Chance": 94
+          },
+          "Skills": {
+            "Cold Snap": 1,
+            "Robe of Flame": 79
+          }
+        },
+        "Cape": {
+          "Skills": {
+            "Robe of Earth": 2,
+            "Robe of Flame": 79
+          },
+          "Options": {
+            "Attack": 95,
+            "Attack increase": 100,
+            "Back Defense": 0,
+            "Critical Damage Tolerance": 45,
+            "Critical Hit": 31,
+            "Double Chance": 100,
+            "Evasion": 0
+          }
+        },
+        "Shoulder": {
+          "Options": {
+            "Accuracy": 60,
+            "Attack": 99,
+            "Critical Damage Boost": 100,
+            "Critical Damage Defense": 0,
+            "Critical Hit": 71,
+            "Double Chance": 100,
+            "Natural HP Regen": 0
+          },
+          "Skills": {
+            "Robe of Flame": 79
+          }
+        },
+        "Gloves": {
+          "Options": {
+            "Accuracy": 55,
+            "Attack": 99,
+            "Combat Speed": 100,
+            "Critical Hit": 68,
+            "Evasion": 0,
+            "Perfect Chance": 95
+          },
+          "Skills": {
+            "Robe of Earth": 3,
+            "Robe of Flame": 80
+          }
+        },
+        "Earring": {
+          "Options": {
+            "Accuracy": 97,
+            "Attack": 100,
+            "Critical Hit": 98,
+            "Evasion": 0,
+            "Might": 100,
+            "Move Speed": 100,
+            "Precision": 98
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Blaze": 46,
+            "Flame Arrow": 49,
+            "Robe of Flame": 26,
+            "Wish of Concentration": 25
+          }
+        }
+      }
+    },
+    "Spiritmaster": {
+      "source": "https://aion2index.com/c/as/kaisinel/%E3%82%8D%E3%81%86%E3%81%97%E3%83%BC/upgrades",
+      "slots": {
+        "Earring": {
+          "Options": {
+            "Accuracy": 59,
+            "Attack": 100,
+            "Critical Hit": 58,
+            "Defense": 0,
+            "Might": 100,
+            "Move Speed": 100,
+            "Precision": 99
+          }
+        },
+        "Cape": {
+          "Options": {
+            "Attack": 72,
+            "Attack increase": 99,
+            "Critical Hit": 2,
+            "Double Chance": 99
+          },
+          "Skills": {
+            "Element Unification": 58,
+            "Mental Focus": 66,
+            "Spirit Protection": 1,
+            "Spirit Strike": 85
+          }
+        },
+        "Boots": {
+          "Options": {
+            "Accuracy": 13,
+            "Attack": 92,
+            "Move Speed": 100,
+            "Perfect Chance": 97
+          },
+          "Skills": {
+            "Element Unification": 71,
+            "Mental Focus": 78,
+            "Revitalization Contract": 0,
+            "Spirit Strike": 85
+          }
+        },
+        "MainHand": {
+          "Options": {
+            "Accuracy": 0,
+            "Attack": 82,
+            "Combat Speed": 100,
+            "Damage Boost": 100,
+            "Might": 100,
+            "Multi-hit Chance": 98,
+            "Precision": 99,
+            "Status Effect Chance": 15,
+            "Weapon Damage Boost": 100
+          }
+        },
+        "Ring": {
+          "Skills": {
+            "Cold Shock": 71,
+            "Combustion": 86,
+            "Defiance": 0,
+            "Dimensional Control": 59,
+            "Elemental Fusion": 87,
+            "Jointstrike: Curse": 61,
+            "Summon: Fire Spirit": 82
+          },
+          "Options": {
+            "Attack": 97,
+            "Might": 100,
+            "Precision": 99
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Cold Shock": 31,
+            "Combustion": 53,
+            "Elemental Fusion": 31,
+            "Jointstrike: Curse": 20
+          }
+        }
+      }
+    },
+    "Templar": {
+      "source": "https://aion2index.com/c/nae/triniel/%EC%8B%9C%EA%B0%84%EC%97%86%EC%96%B4%EC%85%8B%EC%94%A9%EB%8D%A4%EB%B2%BC/upgrades",
+      "slots": {
+        "Earring": {
+          "Options": {
+            "Attack": 100,
+            "Block": 69,
+            "Critical Hit Resist": 0,
+            "Defense": 3,
+            "Might": 100,
+            "Move Speed": 100,
+            "Precision": 98
+          },
+          "Skills": {
+            "Block Pain": 2,
+            "Enhance Health": 10,
+            "Fury": 84,
+            "Impact Hit": 84,
+            "Survival Willpower": 1
+          }
+        },
+        "Cape": {
+          "Options": {
+            "Attack": 79,
+            "Attack increase": 100,
+            "Block": 0,
+            "Critical Damage Defense": 0,
+            "Double Chance": 100,
+            "Endurance": 0,
+            "Willpower": 0
+          },
+          "Skills": {
+            "Fury": 82,
+            "Impact Hit": 70,
+            "Insulting Roar": 72
+          }
+        },
+        "Pants": {
+          "Options": {
+            "Attack": 86,
+            "Attack increase": 99,
+            "Damage Tolerance": 91,
+            "Perfect Chance": 94,
+            "Willpower": 0
+          },
+          "Skills": {
+            "Fury": 82,
+            "Impact Hit": 63,
+            "Punishing Benediction": 0
+          }
+        },
+        "Torso": {
+          "Options": {
+            "Attack": 93,
+            "Critical Hit Resist": 0,
+            "Damage Boost": 100,
+            "Perfect Chance": 93,
+            "Weapon Damage Tolerance": 6
+          },
+          "Skills": {
+            "Fury": 83,
+            "Impact Hit": 74,
+            "Insulting Roar": 74
+          }
+        },
+        "Ring": {
+          "Options": {
+            "Attack": 98,
+            "Might": 100,
+            "Precision": 98
+          },
+          "Skills": {
+            "Annihilate": 31,
+            "Judgment": 82,
+            "Poach": 0,
+            "Pummel": 81,
+            "Punishment": 77,
+            "Shield Rush": 0,
+            "Vicious Strike": 80
+          }
+        },
+        "Helmet": {
+          "Options": {
+            "Attack": 93,
+            "Attack increase": 100,
+            "Double Chance": 100,
+            "Endurance": 13
+          },
+          "Skills": {
+            "Fury": 83,
+            "Guarding Seal": 0,
+            "Impact Hit": 74,
+            "Insulting Roar": 72
+          }
+        },
+        "Gloves": {
+          "Options": {
+            "Attack": 95,
+            "Combat Speed": 100,
+            "Perfect Chance": 95
+          },
+          "Skills": {
+            "Fury": 84,
+            "Guarding Seal": 0,
+            "Impact Hit": 75,
+            "Insulting Roar": 76,
+            "Ironclad Defense": 2
+          }
+        },
+        "SubHand": {
+          "Options": {
+            "Attack": 87,
+            "Combat Speed": 100,
+            "Critical Attack": 0,
+            "Damage Boost": 100,
+            "Might": 100,
+            "Multi-hit Chance": 98,
+            "Precision": 98,
+            "Weapon Damage Boost": 100
+          }
+        },
+        "Arcana1": {
+          "Skills": {
+            "Judgment": 38,
+            "Pummel": 46,
+            "Vicious Strike": 38,
+            "Warding Strike": 23
+          }
+        }
+      }
+    }
+  }
+}

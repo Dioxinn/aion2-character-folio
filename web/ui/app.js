@@ -5,15 +5,14 @@
   const own = (obj, key) => obj != null && Object.hasOwn(obj, key);
   const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
   const clean = value => typeof value === "string" ? value.trim() : "";
-  const byName = name => {
-    const key = clean(name).replace(/[‘’]/g, "'").replace(/\s+/g," ").toLowerCase();
-    return key === "status effect accuracy" ? "status effect chance" : key;
-  };
+  const {byName,referenceSlot,guideSlot,guideSlotLabels,arcanaTypes,indexRows,consensusUsage,referenceTrends,auditRows,arcanaConsensus} = window.FolioConsensus;
+  const compareSlot = (name,slot) => window.FolioConsensus.compareSlot({...window.AION_CLASS_DATA,season2:window.AION_CLASS_DATA.review},name,slot);
   const fm = new Intl.NumberFormat(undefined, {maximumFractionDigits: 3});
   const list = new Intl.ListFormat("en",{type:"conjunction",style:"long"});
   const rate = value => value > 0 && value < 0.00000001 ? "<0.000001%" : fm.format(value * 100) + "%";
   const chance = value => value == null ? "—" : (value * 100).toFixed(2) + "%";
   const localModels = new WeakSet();
+  const {imprintLimits,needsSeasonTwoWeights} = window.AionSoulBinding;
 
   let bundle, selectedId, imported = false, gearRequest = null;
   let searchRevision = 0, nextSearchPage = 1;
@@ -141,7 +140,7 @@
   const gearButtons = new Map();
   let railMode = "none", returnScroll = 0, boardScroll = 0;
   function slotLabel(gear) {
-    return slotLabels[gear.slot] || (gear.slot || "Equipment").replace(/(\D)(\d+)$/, "$1 $2");
+    return arcanaTypes[gear.slot] || slotLabels[gear.slot] || (gear.slot || "Equipment").replace(/(\D)(\d+)$/, "$1 $2");
   }
   function artFrame(url,fallback,cls) {
     const frame = node("span",fallback,cls);
@@ -416,11 +415,11 @@
       const count = equippedIdealCount(top,held);
       const ideal = node("p",null,"rail-ideal");
       ideal.append(node("span",plan.comparison ? "Gear goals" : "Ideal Lines","kicker")," ",
-        node("span",count + " of " + top.length + " equipped","ideal-total"));
+        node("span",equippedProgress(plan,count),"ideal-total"));
       if (plan.source !== "consensus") ideal.append(node("small",plan.label,"custom-mark"));
       details.append(ideal);
     }
-    if (gear.lines.some(line=>line.rerollable !== false) && plan.choices.length) {
+    if (!plan.manualOnly && gear.lines.some(line=>line.rerollable !== false) && plan.choices.length) {
       details.append(node("p","Suggested reroll","kicker"));
       const label = node("label","Ranking ","recommendation-ranking");
       const select = node("select");
@@ -442,8 +441,10 @@
         advice.append(node("strong",best.line.stat)," · " + chance(best.row.probability) + " chance to gain a missing ideal line.");
         details.append(advice,apply);
       } else details.append(node("p",reason));
+    } else if (plan.manualOnly) {
+      details.append(node("p","Comparison only. Global roll options and odds for this item are unverified.","card-note"));
     } else if (gear.lines.some(l=>l.rerollable !== false)) {
-      details.append(node("p","A complete set of six eligible ideal lines is unavailable for this item.","card-note"));
+      details.append(node("p","A complete set of eligible ideal lines is unavailable for this item.","card-note"));
     } else {
       const notes = unique(gear.lines.map(l=>l.eligibilityNote || ""));
       details.append(node("p",notes.join(" ") || "This equipment has no selectable Sync lines.","card-note"));
@@ -453,7 +454,7 @@
     stats.setAttribute("role","region");
     stats.setAttribute("aria-label","Equipped item stats");
     details.append(stats);
-    $("inspect-label").textContent = gear.lines.some(line=>line.rerollable !== false) ? "Inspect reroll" : "Inspect item";
+    $("inspect-label").textContent = !plan.manualOnly && gear.lines.some(line=>line.rerollable !== false) ? "Inspect reroll" : "Inspect item";
     $("item-name").textContent = gear.name;
     $("item-slot").textContent = slotLabel(gear);
     $("item-meta").textContent = [gear.grade, gear.level != null ? "Item level " + gear.level : "",
@@ -487,17 +488,10 @@
     return String(raw);
   }
   function slotIdeals(gear = item()) {
-    const reference = classReference()?.ideals;
-    const slot = clean(gear.slot).replace(/^(Earring|Ring|Bracelet)[12]$/, "$1");
+    const slot = referenceSlot(gear);
+    if (slot === "Arcana6") return [];
+    const reference = (arcanaTypes[slot] ? window.AION_CLASS_DATA.review[className()] : classReference())?.ideals;
     return reference && own(reference.slots,slot) ? reference.slots[slot] : [];
-  }
-
-  const guideSlotLabels = {MainHand:"Weapons",SubHand:"Guard",Helmet:"Helm",Shoulder:"Pauldrons",Torso:"Top",
-    Pants:"Legs",Boots:"Shoes",Cape:"Cloak",Earring:"Earrings"};
-  const arcanaTypes = {Arcana1:"Chalice",Arcana2:"Parchment",Arcana3:"Compass",Arcana4:"Bell",Arcana5:"Mirror"};
-  function guideSlot(gear = item()) {
-    const slot = clean(gear?.slot).replace(/^(Ring|Earring|Bracelet)[12]$/, "$1");
-    return guideSlotLabels[slot] ?? slot;
   }
 
   function className(name = bundle.snapshot.character.className) {
@@ -513,47 +507,32 @@
       for (const row of rows) {
         const key = byName(row.name);
         if (!matches.has(key)) matches.set(key,{name:row.name});
-        matches.get(key)[region] = row;
+        const previous = matches.get(key)[region];
+        // Some cards share a localized name. Do not add overlapping player counts.
+        if (!previous || row.usage > previous.usage) matches.get(key)[region] = row;
       }
     }
     for (const pair of matches.values()) {
       const g = pair.global, k = pair.korea;
-      if (g && k) {
+      if (g?.used != null && k?.used != null) {
         pair.used = g.used + k.used;
         pair.sample = (g.sample ?? data.globalGuide.sampleSize) + (k.sample ?? data.buildGuide.sampleSize);
         pair.usage = 100 * pair.used / pair.sample;
-      } else pair.usage = (g ?? k).usage;
+      } else pair.usage = g?.usage ?? k?.usage ?? 0;
     }
     // Keep Global-only choices in contention. Unlisted rates are unknown.
     return [...matches.values()].sort((a,b) => Number(Boolean(b.global)) - Number(Boolean(a.global)) ||
       b.usage - a.usage || Number(Boolean(b.korea)) - Number(Boolean(a.korea)));
   }
   const consensusFormat = new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
-  const consensusNote = "Average of NotMeter Global, NotMeter KR/TW and Kisk Korea. An unlisted effect counts as 0% for that source.";
-  function consensusUsage(globalRows = [], koreaRows = [], kiskRows = []) {
-    const matches = new Map();
-    for (const [source,rows] of [["global",globalRows],["korea",koreaRows],["kisk",kiskRows]]) {
-      for (const row of rows) {
-        const name = row.name ?? row.effect, key = byName(name);
-        if (!matches.has(key)) matches.set(key,{name});
-        const match = matches.get(key);
-        if (!match[source] || row.usage > match[source].usage) match[source] = row;
-      }
-    }
-    for (const row of matches.values())
-      row.usage = ((row.global?.usage ?? 0) + (row.korea?.usage ?? 0) + (row.kisk?.usage ?? 0)) / 3;
-    // A stable sort keeps source order for exact ties, including at the sixth ideal line.
-    return [...matches.values()].sort((a,b) => b.usage - a.usage);
-  }
+  const baselineName = window.AION_CLASS_DATA?.baseline === "v1.1.0" ? "v1.1.0" : "Dec 7 Index";
+  const consensusNote = "NotMeter Global, NotMeter KR/TW and ranked Korean usage each supply one third of Consensus. The Korean third averages the available Kisk and Aion2Index percentages. A component with no percentage for a line contributes 0%.";
+  const automaticNote = baselineName === "v1.1.0" ?
+    "Consensus averages NotMeter Global, NotMeter KR/TW and Kisk. Each missing component contributes 0%." : consensusNote;
   function slotTrends(gear = item()) {
-    const data = classReference();
-    if (!data) return [];
-    const slot = guideSlot(gear), rows = guide => {
-      if (arcanaTypes[gear.slot]) return guide?.arcana?.[arcanaTypes[gear.slot]]?.["Most-used attached skills"] ?? [];
-      const group = guide?.soul[slot];
-      return [...(group?.Options ?? []),...(group?.Skills ?? [])];
-    };
-    return consensusUsage(rows(data.globalGuide),rows(data.buildGuide),slotIdeals(gear));
+    // No guide selector or wall clock can promote a preview into the planner.
+    if (arcanaTypes[gear.slot]) return arcanaConsensus(window.AION_CLASS_DATA.review[className()],gear.slot,"Most-used attached skills");
+    return referenceTrends(classReference(),gear);
   }
 
   const pinPrefix = "aion2.sync.ideal-rankings.v2.";
@@ -573,7 +552,7 @@
     const raw = localStorage.getItem(key);
     if (raw === null) {
       const old = JSON.parse(localStorage.getItem(legacyPinPrefix + key.slice(pinPrefix.length)));
-      const pins = Array.isArray(old) ? unique(old).slice(0,6) : [];
+      const pins = Array.isArray(old) ? unique(old) : [];
       return pins.length ? {active:"custom-legacy",entries:[{id:"custom-legacy",name:"My Ranking",pins}]} : empty;
     }
     const data = JSON.parse(raw);
@@ -667,18 +646,24 @@
   function idealPlan(gear,trends,ranking = activeRanking(gear.slot),source = "consensus") {
     const pins = ranking?.pins ?? [];
     const rerollable = gear.subStatRandom !== false && gear.lines.some(line=>line.rerollable !== false);
-    const comparison = !rerollable && Boolean(otherSlot(gear.slot)) &&
-      (gear.subStatRandom === false || gear.lines.length > 0);
     let choices = rerollable ? idealPool(gear) : [];
-    if (comparison) {
+    const observed = rerollable && !choices.length && window.AION_CLASS_DATA.review?.[className()]?.globalGuide?.soul?.[guideSlot(gear)];
+    const manualOnly = Boolean(observed);
+    const comparison = manualOnly || (!rerollable && Boolean(otherSlot(gear.slot)) &&
+      (gear.subStatRandom === false || gear.lines.length > 0));
+    if (manualOnly) {
+      // These are comparison goals only. Never add them to the roll catalog.
+      choices = unique([...gear.lines.map(line=>line.stat),...(observed.Options ?? []).map(r=>r.name),
+        ...(observed.Skills ?? []).map(r=>r.name)]);
+    } else if (comparison) {
       const pair = otherSlot(gear.slot);
       const worn = bundle.snapshot.items.filter(g=>g.slot === gear.slot || g.slot === pair);
       choices = unique([...trends.map(row=>row.name),...worn.flatMap(g=>g.lines.map(line=>line.stat))]);
     }
     const available = new Map(choices.map(name=>[byName(name),name]));
     const usage = new Map(trends.map(row=>[byName(row.name),row.usage]));
-    const editableBracelet = rerollable && /^Bracelet[12]$/.test(gear.slot);
-    const limit = editableBracelet ? Math.min(6,Math.max(gear.subStatCount || 0,gear.lines.length)) : 6;
+    const editableBracelet = rerollable && /^Bracelet[12]?$/.test(gear.slot);
+    const {capacity,limit,pinLimit} = imprintLimits(gear,manualOnly);
     const top = [], unavailable = [], reserves = [], pinned = new Set();
     for (const pin of pins) {
       const key = byName(pin);
@@ -690,22 +675,27 @@
       } else unavailable.push(pin);
     }
     const ranked = sourceRows(source,trends,gear);
-    const restricted = new Set(trends.filter(row=>row.korea && !row.global).map(row=>byName(row.name)));
     for (const row of ranked) {
-      if (top.length >= limit) break;
+      if (manualOnly || top.length >= limit) break;
       const key = byName(row.name);
-      const allowed = comparison || (source === "consensus" ? row.global : !restricted.has(key));
+      const allowed = comparison || source !== "consensus" || row.global;
       if (allowed && available.has(key) && !pinned.has(key))
         top.push({...row,name:available.get(key)});
     }
     const custom = Boolean(ranking);
-    const active = rerollable && (top.length === limit || ((custom || editableBracelet || source !== "consensus") && top.length > 0));
-    return {pins,top,choices,unavailable,reserves,custom,ranking,active,comparison,limit,ranked,
+    const active = rerollable && !manualOnly && (top.length === limit || ((custom || editableBracelet || source !== "consensus") && top.length > 0));
+    return {pins,top,choices,unavailable,reserves,custom,ranking,active,comparison,manualOnly,capacity,limit,pinLimit,ranked,
       source:ranking?.id ?? source,label:ranking?.name ?? recommendationSources.get(source)};
   }
 
   function equippedIdealCount(top,held) {
     return top.filter(row => held.has(byName(row.name))).length;
+  }
+
+  function equippedProgress(plan,count) {
+    return plan.capacity && plan.capacity < plan.top.length ?
+      count + "/" + plan.capacity + " equipped · " + plan.top.length + " preferred effects" :
+      count + " of " + plan.top.length + " equipped";
   }
 
   function refreshPinChoices() {
@@ -714,7 +704,7 @@
     const pinned = new Set(pinDraft.pins.map(byName));
     const choices = pinDraft.choices.filter(name=>!pinned.has(byName(name)) && byName(name).includes(search));
     $("pin-choice").replaceChildren(...(choices.length ? choices.map(name=>option(name,name)) : [option("","No matching effects")]));
-    $("pin-add").disabled = !choices.length || pinned.size >= 6;
+    $("pin-add").disabled = !choices.length || pinned.size >= pinDraft.pinLimit;
     $("pin-choice").disabled = !choices.length;
   }
 
@@ -730,9 +720,13 @@
     const pins = pinDraft.pins, preview = idealPlan(gear,trends,pinDraft);
     $("pin-title").textContent = bundle.snapshot.character.name + " · " + slotLabel(gear);
     $("pin-name").value = pinDraft.name;
-    $("pin-help").textContent = preview.comparison ? "Fixed gear. Pin effects to compare equipped pieces. Open places follow Consensus." :
-      preview.limit < 6 ? "This bracelet has " + preview.limit + " imprint lines. Extra pins stay in reserve. Consensus fills open places." :
-        "Pin up to six effects in priority order. Consensus fills the open places.";
+    const capacityNote = preview.capacity + (preview.capacity === 1 ? " imprint line. " : " imprint lines. ");
+    $("pin-help").textContent = (preview.capacity ? capacityNote : "") + (preview.manualOnly ?
+      "Compare equipped effects and Global picks. Availability and odds are unverified. No automatic reroll." :
+      preview.comparison ? "Fixed gear. Pin effects to compare equipped pieces. Open places follow Consensus." :
+      "Pin up to " + preview.pinLimit + " preferred effects. Consensus fills open places.") +
+      (preview.limit < preview.pinLimit || preview.reserves.length ? " Extra pins stay in reserve." : "");
+    pinDraft.pinLimit = preview.pinLimit;
     pinDraft.choices = preview.choices.slice().sort((a,b)=>a.localeCompare(b));
     refreshPinChoices();
     const rows = [...preview.top,...preview.reserves];
@@ -757,7 +751,7 @@
         button.setAttribute("aria-label",verb + " " + row.name);
         actions.append(button);
       }
-      if (index === -1) action("Pin","Pin",pins.length >= 6);
+      if (index === -1) action("Pin","Pin",pins.length >= preview.pinLimit);
       else {
         action("↑","Move up",index === 0);
         action("↓","Move down",index === pins.length-1);
@@ -767,7 +761,7 @@
       $("pin-list").append(li);
     }
     const count = equippedIdealCount(preview.top,held);
-    let note = count + " of " + preview.top.length + " equipped.";
+    let note = preview.manualOnly && !preview.top.length ? "Pin an effect to compare it." : equippedProgress(preview,count) + ".";
     if (preview.active) {
       const {best,reason} = suggestedReroll(gear,preview.top,held,trends);
       note += best ? " Reroll " + best.line.stat + " for a " + chance(best.row.probability) + " chance to gain " +
@@ -974,9 +968,12 @@
   twoColumns.addEventListener("change",reflowReferences);
   threeColumns.addEventListener("change",reflowReferences);
 
-  function renderCard(effects, trends, koreaOnly) {
+  function renderCard(effects, trends) {
     const current = state(), kisk = slotIdeals();
-    const guide = classReference()?.buildGuide;
+    const slot = referenceSlot(item()), arcana = arcanaTypes[slot], recent = window.AION_CLASS_DATA.review[className()];
+    const data = arcana ? recent : classReference(), reference = data?.ideals, guide = data?.buildGuide;
+    const checked = new Map((arcana ? trends : recent ? auditRows(window.AION_CLASS_DATA,className(),slot) : [])
+      .map(r=>[byName(r.name),r]));
     const plan = recommendationPlan(item(),trends), top = plan.top;
     const book = slotRankings(item().slot);
     const referencePlan = idealPlan(item(),trends);
@@ -1002,7 +999,7 @@
       .filter(Boolean).sort((a,b) => b.usage - a.usage).map(row => ({effect:row.name,usage:row.usage}));
     const held = new Set(item().lines.map(line => byName(line.stat)));
     const count = $("ideal-count");
-    count.textContent = plan.active ? "Ideal Lines " + equippedIdealCount(top,held) + " of " + top.length +
+    count.textContent = plan.active ? "Ideal Lines " + equippedProgress(plan,equippedIdealCount(top,held)) +
       (plan.source !== "consensus" ? " · " + plan.label : "") : "";
     count.title = plan.active ? (plan.custom ? "Custom priorities: " : plan.source === "consensus" ? "Highest-usage Global-eligible consensus rolls: " : plan.label + ": ") +
       top.map(row => row.name).join(", ") : "";
@@ -1014,10 +1011,10 @@
     $("ideal-rows").hidden = $("ideal-context").hidden = $("ideal-source").hidden = !hasRankings;
     $("ranking-label").hidden = !trends.length && !book.entries.length;
     if (!hasRankings) return;
-    const data = classReference(), reference = data?.ideals;
     const players = className() + " players";
-    $("ideal-context").textContent = {consensus:consensusNote,
-      custom:"Pinned effects first. Consensus fills the remaining places in usage order.",
+    $("ideal-context").textContent = {consensus:arcana ? arcanaNote : automaticNote+" Confidence uses the Dec 18 review. Open a badge to see why.",
+      custom:referencePlan.manualOnly ? "Comparison goals only. Item-specific roll options and odds are unverified." :
+        "Pinned effects first. Consensus fills the remaining places in usage order.",
       global:"Share of " + (data?.globalGuide?.sampleSize ?? 0) + " Global PvE " + players + " with each effect.",
       notmeter:"Share of " + (guide?.sampleSize ?? 0) + " KR/TW PvE " + players + " with each effect.",
       kisk:"Slot usage among " + (reference?.sampleSize ?? 0) + " Korean PvE " + players +
@@ -1030,6 +1027,8 @@
     } else {
       sources.replaceChildren(...(guide ? [link("NotMeter build guide",guide.source)] : []));
       if ((mode === "consensus" || mode === "custom") && kisk.length) sources.append(" · ",link("Kisk rankings",reference.method));
+      if ((mode === "consensus" || mode === "custom") && data?.indexMeta?.slots[referenceSlot(item())])
+        sources.append(" · ",link("Aion2Index · reviewed " + data.indexMeta.reviewed,data.indexMeta.source));
     }
     const available = new Map(effects.map(effect => [byName(effect.name),effect]));
     const container = $("ideal-rows"), rankingRows = [];
@@ -1044,27 +1043,26 @@
       usage.textContent = row.usage == null ? "—" : (mode === "consensus" || mode === "custom" ? consensusFormat : fm).format(row.usage) + "%";
       if (mode === "custom") usage.append(node("small",row.pinned ? "Pinned" : "Consensus","region-note"));
       if (mode === "consensus") {
-        const value = source => source ? fm.format(source.usage) + "%" : "unlisted (0%)";
+        const value = source => source ? fm.format(source.usage) + "%" : "unlisted";
         usage.title = "NotMeter Global: " + value(row.global) + " · NotMeter KR/TW: " + value(row.korea) +
-          " · Kisk Korea: " + value(row.kisk);
+          " · Kisk Korea: " + (row.kisk ? value(row.kisk) : "unlisted") +
+          " · Aion2Index Korea: " + (row.index ? value(row.index) : "no observation");
       }
-      const restricted = koreaOnly.has(key);
-      const region = restricted ? "KR/TW only" : row.region;
-      if (region) usage.append(node("small",region,"region-note"));
       if (row.source === "gearCard") usage.append(node("small","Skill","region-note"));
       const action = tr.insertCell();
       if (held.has(key)) {
         action.append(node("span","Equipped","held-mark"));
+      } else if (referencePlan.manualOnly) {
+        action.textContent = "Unverified";
       } else if (byName(current.targets[0]) === key) {
         action.append(node("span","Targeted","selected-mark"));
-      } else if (effect?.probability > 0 || (restricted && current.lineId)) {
+      } else if (effect?.probability > 0) {
         const name = effect?.name ?? label;
         const added = current.targets.slice(1).some(target => byName(target) === key);
         const actions = node("div",null,"ideal-actions");
         const target = node("button","Target","pick-ideal");
         target.type = "button";
         target.setAttribute("aria-label","Target " + name);
-        target.disabled = restricted;
         target.onclick = () => {
           current.targets = unique([name,...current.targets.slice(1)]);
           renderItem();
@@ -1073,7 +1071,7 @@
         const add = node("button",added ? "Added" : "Add","pick-ideal");
         add.type = "button";
         add.setAttribute("aria-label",(added ? "Already added " : "Add ") + name);
-        add.disabled = restricted || added;
+        add.disabled = added;
         add.onclick = () => {
           if (!addAcceptable(name)) return;
           $("other-targets").open = true;
@@ -1084,52 +1082,57 @@
       } else {
         action.textContent = !current.lineId ? "—" : effect?.probability === null ? "Odds unknown" : "Unavailable";
       }
+      const evidence = checked.get(key);
+      if (evidence && mode === "consensus") {
+        const badge = evidenceBadge(evidence,!arcana);
+        if (!arcana) badge.append(node("p", "Dec 18 review · "+percent(evidence.usage)+". The main score uses "+baselineName+"."));
+        action.append(badge);
+      }
     }
     layoutReference(container,rankingRows);
   }
   function renderItem() {
     const gear = item(), current = state();
-    $("line-heading").textContent = current.lineId ? "Line to reroll" : "Equipped effects";
+    renderPreviewLink(gear);
     const effects = current.lineId ? effectsForSelectedLine() : [];
     const trends = slotTrends();
-    const pinned = new Set(recommendationPlan(gear,trends).top.filter(row=>row.pinned).map(row=>byName(row.name)));
-    const koreaOnly = new Set(trends.filter(pair => pair.korea && !pair.global && !pinned.has(byName(pair.name))).map(pair => byName(pair.name)));
+    const plan = recommendationPlan(gear,trends);
+    const showControls = Boolean(current.lineId && (!plan.manualOnly || effects.length));
+    $("line-heading").textContent = showControls ? "Line to reroll" : "Equipped effects";
     const eligible = effects.filter(effect => !effect.held && effect.probability !== 0);
-    const hasTarget = eligible.some(effect => !koreaOnly.has(byName(effect.name)));
-    $("roll-controls").hidden = !current.lineId;
+    const hasTarget = eligible.length>0;
+    $("roll-controls").hidden = !showControls;
     $("chance-panel").hidden = !hasTarget;
     $("no-lines").hidden = hasTarget;
     $("no-lines").textContent = current.lineId && !effects.length ? "Roll data is unavailable for this item and class." :
       current.lineId ? "No selectable target effects for this line." :
       "This equipment has no selectable Sync lines.";
-    $("fixed-lines").hidden = Boolean(current.lineId) || !gear.lines.length;
+    $("fixed-lines").hidden = showControls || !gear.lines.length;
     if (!$("fixed-lines").hidden) $("fixed-lines").replaceChildren(...gear.lines.map(line =>
       node("li",[line.stat,lineValue(line)].filter(Boolean).join(" · "))));
-    renderTargets(eligible.map(effect => effect.name),koreaOnly,trends);
-    if (current.lineId) renderResults(effects);
-    renderCard(effects,trends,koreaOnly);
+    renderTargets(eligible.map(effect => effect.name),trends);
+    if (showControls) renderResults(effects);
+    else $("results").replaceChildren();
+    renderCard(effects,trends);
     renderPool(effects);
     $("mobile-odds").hidden = !hasTarget;
     $("mobile-primary").textContent = $("target-chance").textContent;
     $("mobile-combined").textContent = $("acceptable-chance").textContent;
   }
 
-  function renderTargets(names,koreaOnly,trends) {
+  function renderTargets(names,trends) {
     const current = state();
     const sorted = names.slice().sort((a,b) => a.localeCompare(b));
-    const selectable = sorted.filter(name => !koreaOnly.has(byName(name)));
+    const selectable = sorted;
     const valid = new Map(selectable.map(name => [byName(name),name]));
     current.targets = unique(current.targets.map(name => valid.get(byName(name))).filter(Boolean));
     if (!current.targets.length && selectable.length) {
-      const bestMissing = trends.map(row => valid.get(byName(row.name))).find(Boolean);
+      const bestMissing = trends.filter(row => row.global || !row.korea).map(row => valid.get(byName(row.name))).find(Boolean);
       const gloveDefault = item().itemId == 210530114 && valid.get(byName("Perfect Chance"));
       current.targets = [gloveDefault || bestMissing || valid.get(byName("Attack")) || selectable[0]];
     }
     function targetOption(name) {
-      const disabled = koreaOnly.has(byName(name));
-      const result = option(name,disabled ? name + " · KR/TW only" : name);
-      result.disabled = disabled;
-      return result;
+      return option(name,name);
     }
     $("target").replaceChildren(...sorted.map(targetOption));
     $("target").value = current.targets[0] ?? "";
@@ -1190,7 +1193,7 @@
       if (pair.usage >= 30) protectedNames.add(byName(pair.name));
     }
     const missing = top.map(pair => pair.name).filter(name => !held.has(byName(name)));
-    if (!missing.length) return {reason:top.length === 6 ? "All six ideal lines are equipped." : "All planned ideal lines are equipped."};
+    if (!missing.length) return {reason:"All planned ideal lines are equipped."};
     const candidates = rowsForItem(missing,true,gear).filter(({line,row}) =>
       row.status !== "fixed" && !protectedNames.has(byName(line.stat)));
     if (!candidates.length) {
@@ -1240,7 +1243,7 @@
     const panel = $("suggestion"), summary = $("suggestion-summary"), detail = $("suggestion-targets");
     const apply = $("apply-suggestion");
     const gear = item();
-    panel.hidden = !plan.active && !(gear.lines.some(line=>line.rerollable !== false) && plan.choices.length);
+    panel.hidden = plan.manualOnly || (!plan.active && !(gear.lines.some(line=>line.rerollable !== false) && plan.choices.length));
     fillRecommendationMenu($("suggestion-ranking"),slotRankings(gear.slot).entries,plan.requested ?? plan.source);
     $("suggestion-fallback").hidden = !plan.requested;
     $("suggestion-fallback").textContent = plan.requested ? "No eligible lines in this source. Using Consensus." : "";
@@ -1305,7 +1308,7 @@
     steps.replaceChildren();
     $("upgrade-empty").hidden = plans.length > 0;
     $("upgrade-empty").textContent = classReference()?.globalGuide ? "No suggested rerolls are available for this loadout." :
-      "No Global ideal-line sample is available for this class.";
+      "This class has no automatic Global ranking. See the Season 2 class guide for provisional results.";
     for (const {gear,best,idealCount,plan} of plans) {
       const step = node("li");
       const row = node("div",null,"upgrade-row"), heading = node("h3");
@@ -1317,8 +1320,8 @@
         upgradePreview = {gearId:gear.id,source:plan.source};
         useSuggestion(gear,best,"upgrade");
       };
-      heading.append(gearIcon(gear),button," ",node("small","(" + idealCount + " of " + plan.top.length +
-        " ideal lines" + (upgradeChoice !== "consensus" ? " · " + plan.label : "") + ")","upgrade-count"));
+      heading.append(gearIcon(gear),button," ",node("small","(" + equippedProgress(plan,idealCount) +
+        (upgradeChoice !== "consensus" ? " · " + plan.label : "") + ")","upgrade-count"));
       const odds = node("strong",chance(best.row.probability),"upgrade-chance");
       odds.title = best.source;
       const outgoing = node("p");
@@ -1404,7 +1407,24 @@
     const equipment = window.AION_CLASS_DATA.equipment;
     next.rules = {...next.rules};
     next.catalog = {...next.catalog};
+    if (next.alternateRules) next.alternateRules = {...next.alternateRules};
     for (const gear of items) {
+      // An added line counts toward capacity. Only a verified exception can make it selectable.
+      for (const line of gear.lines) {
+        if (line.added !== true) continue;
+        const rule=next.rules[gear.id] ?? next.rules[gear.itemId] ?? next.alternateRules?.[gear.id] ?? next.alternateRules?.[gear.itemId];
+        if (rule?.status !== "verified" || !rule.byLine[line.id]) line.rerollable=false;
+      }
+      if (needsSeasonTwoWeights(gear,cls)) {
+        // Older saves may contain pre-season generated rules. Retain only
+        // explicit verified tables or captured previews for these items.
+        for (const key of [gear.id,gear.itemId]) {
+          if (next.rules[key]?.status !== "verified") delete next.rules[key];
+          if (next.alternateRules && next.alternateRules[key]?.status !== "verified") delete next.alternateRules[key];
+          if (!next.rules[key] && !next.alternateRules?.[key]) delete next.catalog[key];
+        }
+        continue;
+      }
       if (next.rules[gear.id] || next.rules[gear.itemId] || next.alternateRules?.[gear.id] ||
           next.alternateRules?.[gear.itemId] || gear.subStatRandom === false) continue;
       const pool = equipment.pools[equipment.items[gear.itemId]];
@@ -1467,10 +1487,6 @@
     attachKnownPools(next);
     bundle = next;
     const classSelect = $("guide-class"), characterClass = className();
-    if (!classSelect.options.length) {
-      const names = Object.keys(window.AION_CLASS_DATA.guides).sort();
-      classSelect.replaceChildren(...names.map(n => option(n,n + (classReference(n)?.globalGuide ? "" : " (KR/TW only)"))));
-    }
     if (!sameCharacter || !classSelect.value || prevProfile?.className !== newProfile.className)
       classSelect.value = classReference() ? characterClass : "Cleric";
     $("open-guide").title = characterClass + " build guide";
@@ -1515,12 +1531,102 @@
       replacement?.focus({preventScroll:true});
     }
     if (!oldSnapshot) {
-      $("planner").classList.remove("first-character");
+      $("planner").classList.remove("first-character","guide-only");
       $("character-heading").textContent = "Find a character";
       setPicker(false);
     }
   }
   function itemIfLoaded() { return bundle ? item() : null; }
+
+  const seasonNotes = {
+    Assassin:"Heart Gore starts with three casts. Specialty 5 adds two more. Insignias now stay on the Assassin.",
+    Brawler:"Provisional Fist builds. Global roll weights are unverified. Use observed choices for comparison only.",
+    Chanter:"Tempest’s Call replaces Sprint Mantra. The Attack buff sets Heal Boost to zero for its duration.",
+    Cleric:"Condemnation specialty 4 adds 300 Skill Critical Hit. Specialty 5 removes the cooldown.",
+    Gladiator:"Ruinous Blow starts Frenzy. Overhead Slam benefits from two stacks with specialty 5.",
+    Ranger:"Burst Arrow grants Resonance. Explosive Arrow can trigger Arrow Scattershot during that window.",
+    Sorcerer:"Combat Speed and cooldown reduction no longer affect the summon attacks of Fire Wall, Cold Storm or Bittercold Wind.",
+    Spiritmaster:"Elemental Fusion benefits from Spirit’s Descent. Dimensional Control raises your spirit’s Combat Speed for seven seconds.",
+    Templar:"Judgment has three base uses. Specialty 5 allows two more. Punishment now casts instantly."
+  };
+
+  function previewNotes(result) {
+    const notes = [];
+    const names = rows=>list.format(rows.map(row=>row.name));
+    if (result.lost.length) notes.push("Would lose reroll protection · " + names(result.lost));
+    if (result.split.length) notes.push("Regional split · " + result.split.map(row=>row.name+" ("+
+      row.global.usage+"% Global, "+row.korea.usage+"% KR/TW)").join(", "));
+    if (result.gap !== null && result.gap<=1.67) notes.push(result.gap===0 ?
+      "Tied at the cutoff. Source order breaks the tie." :
+      "Close cutoff · " + consensusFormat.format(result.gap) + " points between the last pick and the next option.");
+    return notes;
+  }
+  function renderPreviewLink(gear) {
+    const cls = className(), slot = referenceSlot(gear), arcana = arcanaTypes[slot];
+    const guide = window.AION_CLASS_DATA.review[cls]?.globalGuide;
+    const hasGuide = arcana ? guide?.arcana[arcana] : guide?.soul[guideSlot(gear)];
+    $("season-inspector").hidden = !hasGuide;
+    if (!hasGuide) return;
+    const delta = arcana ? null : compareSlot(cls,slot);
+    const notices = delta ? previewNotes(delta) : [];
+    const best = arcana && arcanaConsensus(window.AION_CLASS_DATA.review[cls],slot).find(r=>r.global);
+    const note = arcana ? (best ? best.name+" · "+percent(best.usage)+" Consensus · "+best.confidence.level+" confidence" : arcana+" · No Global card sample.") :
+      needsSeasonTwoWeights(gear,cls) ? "Season 2 · Global roll weights are unverified. Compare observed builds only." :
+      "Automatic data · " + baselineName + ". " + (notices[0] ? "Season 2 preview · " + notices[0] :
+      delta?.incoming.length ? "Season 2 preview adds " + list.format(delta.incoming.map(row=>row.name)) + "." :
+      "Season 2 is available for comparison.");
+    $("season-inspector-note").textContent = note;
+    $("inspect-season").onclick = () => {
+      $("guide-class").value = cls;
+      $("guide-edition").value = "season2";
+      category = arcana ? "arcana" : "soul";
+      guideSelections[category] = arcana || guideSlot(gear);
+      guideRegion = "consensus";
+      showView("guide");
+      $("guide-title").focus();
+    };
+  }
+  function previewPanel(name,slot) {
+    const panel = $("season-comparison"), result = compareSlot(name,slot);
+    if (!result) return;
+    panel.hidden = false;
+    const {active,next,incoming,outgoing,limit} = result;
+    const changed = incoming.length || outgoing.length;
+    const title = changed ? "Changes to the preferred effects" : "Same preferred effects";
+    panel.append(node("h3",title));
+    const columns = node("div",null,"season-columns");
+    for (const [label,rows,highlight] of [["Automatic · " + baselineName,active.top,outgoing],
+        ["Season 2 preview",next.top,incoming]]) {
+      const col = node("div"), group = node("ol");
+      col.append(node("h4",label),group);
+      for (const row of rows) {
+        const diff = highlight.includes(row);
+        const li = node("li",null,diff ? "changed-pick" : "");
+        li.append(node("span",row.name),node("span",consensusFormat.format(row.usage)+"%"));
+        if (diff) li.firstChild.append(node("small",highlight===incoming ? " enters" : " leaves"));
+        group.append(li);
+      }
+      columns.append(col);
+    }
+    panel.append(columns);
+    for (const warning of previewNotes(result)) panel.append(node("p",warning,"season-warning"));
+    panel.append(node("p","Standard " + limit + "-line comparison · Global-listed effects in the existing slot pool. " +
+      "Your item, custom pins and current reroll protection stay unchanged.","card-note"));
+  }
+  function guideDate(value) {
+    return new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})
+      .format(new Date(value));
+  }
+  function sampleLabel(guide,region) {
+    if (!guide?.sampleSize) return region+" unavailable";
+    const range = guide.sampleStart ? guideDate(guide.sampleStart)+" – "+guideDate(guide.sampleEnd) : guideDate(guide.updated);
+    return region+" · "+guide.sampleSize+" players ("+range+")";
+  }
+  function guideReference() {
+    const name = $("guide-class").value;
+    if (category==="arcana" || (category==="soul" && $("guide-edition").value==="season2")) return window.AION_CLASS_DATA.review[name];
+    return $("guide-edition").value === "season2" ? window.AION_CLASS_DATA.season2[name] : classReference(name);
+  }
 
   const guideSelections = {};
   let category = "soul";
@@ -1545,19 +1651,132 @@
       const tr = body.insertRow(), header = node("th",values[0]);
       header.scope = "row";
       tr.append(header);
-      for (const value of values.slice(1)) tr.insertCell().textContent = value;
+      for (const value of values.slice(1)) tr.insertCell().append(value);
     }
     return section;
   }
 
+  const percent = n => n==null ? "—" : consensusFormat.format(n)+"%";
+  const arcanaNote = "Cards and sets use equal Global and KR/TW shares. Attached skills add a ranked Korea third where available. Missing shares contribute zero to the score. A dash means unreported. The badges describe usage evidence, not enchanting odds.";
+  function evidenceBadge(row,review=false) {
+    const badge=node("details",null,"evidence "+row.confidence.level.toLowerCase());
+    const summary=node("summary",(review ? "Review · " : "")+row.confidence.level);
+    summary.setAttribute("aria-label",row.name+" · "+row.confidence.level+" confidence");
+    summary.title=row.confidence.description;
+    badge.append(summary,node("p",row.confidence.description));
+    for (const r of row.records || []) {
+      const scope={slot:"same slot","slot-mixed":"mixed modes",family:"across "+r.slot,"any-piece":"any gear"}[r.scope];
+      badge.append(node("p",window.AION_CLASS_DATA.research.sources[r.source].label+" · "+percent(r.usage)+
+        (r.sample ? " of "+r.sample : "")+" · "+scope));
+    }
+    if (row.alternate!=null) badge.append(node("p","With the missing ranked share filled, the score would be "+percent(row.alternate)+". Cross-check only."));
+    return badge;
+  }
+
+  function reviewSources(selected,slot) {
+    const {pools,research}=window.AION_CLASS_DATA;
+    const rules=pools.slots[slot], urls=pools.sources;
+    const box=node("details",null,"review-sources");
+    box.append(node("summary","Item rules and source checks"));
+    if (rules) {
+      box.append(node("p","Global stat weights are conditional on rolling a stat. Korea publishes initial weights including skills. Taiwan confirms names. These values do not establish Sync odds."));
+      const sites=node("p");
+      sites.append(link("NCSOFT Korea · p. "+rules.krPage,urls[rules.krSource])," · ",
+        link("Taiwan · "+rules.twSampleId,urls.tw.replace("{id}",rules.twSampleId)));
+      box.append(sites);
+      for (const item of rules.samples) {
+        const p=node("p",item.name+" · "+item.lines+" base lines · ");
+        p.append(link("Hub "+item.id,urls.global+item.id)," / ",link("Questlog",urls.weights+item.id));
+        box.append(p);
+      }
+      if (slot==="SubHand") box.append(node("p","Guard skill listings differ by source. Confirm class compatibility on the item."));
+    } else box.append(node("p","No Global roll model for this slot. Observed choices are for comparison only."));
+    box.append(node("h4","Supplementary evidence · no additional votes"));
+    for (const [key,s] of Object.entries(research.sources)) {
+      const p=node("p");
+      p.append(link(s.label,research.classes[selected].links[key] || s.url),s.asOf ? " · "+s.asOf : " · date undisclosed"," — "+s.role);
+      box.append(p);
+    }
+    return box;
+  }
+
+  function renderReview(target,selected,data,slot,group,soul) {
+    const payload=window.AION_CLASS_DATA, rules=payload.pools.slots[slot];
+    function sample(row,guide) {
+      return row ? percent(row.usage)+(row.used==null ? "" : " · "+row.used+"/"+(row.sample??guide.sampleSize))+
+        (row.detail ? " · "+row.detail : "") : "—";
+    }
+    function table(title,rows) {
+      if (!rows.length) return;
+      const ranked=soul || rows.some(r=>r.regions===3);
+      const headings=["Choice","Global","KR/TW",...(ranked?["Kisk","Aion2Index KR"]:[]),
+        soul?"Preview":"Consensus","Confidence",...(soul?["Pool"]:[])];
+      const cells=rows.map(r=>{
+        const fields=[r.name,sample(r.global,data.globalGuide),sample(r.korea,data.buildGuide),
+          ...(ranked?[percent(r.kisk?.usage),percent(r.index?.usage)]:[]),percent(r.usage),evidenceBadge(r)];
+        if (soul) {
+          const status=r.status==="Korean table only" ? "KR/TW template only" : r.status;
+          const info=node("span",status);
+          if (rules && r.kind==="Stat") {
+            const weight=values=>Object.entries(values).find(([k])=>byName(k)===byName(r.name))?.[1];
+            const g=weight(rules.statWeights), k=weight(rules.krStatWeights);
+            if (g) info.append(node("small","Global stat · "+percent(g/1000),"region-note"));
+            if (k) info.append(node("small","KR initial · "+percent(k/1000),"region-note"));
+          }
+          fields.push(info);
+        }
+        return fields;
+      });
+      const section=guideTable(title,headings,cells);
+      section.classList.add("review-table");
+      target.append(section);
+    }
+    if (soul) {
+      const rows=auditRows(payload,selected,slot);
+      target.append(reviewSources(selected,slot));
+      target.append(node("p","Open a confidence badge for sample gaps, disagreements and secondary checks. Pool entries describe the standard slot. Missing usage does not rule out a roll.","card-note"));
+      for (const kind of ["Stat","Skill"]) table(kind+" lines",rows.filter(r=>r.kind===kind));
+      return;
+    }
+    const sets=group==="Set combinations";
+    const cards=arcanaConsensus(data,slot,sets ? group : "Most-used cards");
+    const best=cards.find(r=>r.global);
+    if (best) target.append(node("p",best.name+" · "+percent(best.usage)+" Consensus · "+best.confidence.level+" confidence","season-status"));
+    if (group==="Scales") {
+      target.append(node("p","Scales skills use both NotMeter regions. Kisk repeats the Chalice list here. Index Global top 250 reports "+percent(data.indexMeta.globalScales)+" Scales adoption, shown separately.","card-note"));
+    }
+    if (slot==="Arcana1" && data.indexMeta.alternateChalice) {
+      const p=node("p","Index Chalice lists differ. The primary list alone contributes. ","card-note");
+      p.append(link("Alternate list",data.indexMeta.alternateChalice.source));
+      target.append(p);
+    }
+    table(sets?group:"Most-used cards",cards);
+    if (sets) return;
+    const eligible=payload.cards[group][selected];
+    const details=node("details",null,"review-sources");
+    details.append(node("summary",eligible.length+" possible "+selected+" skills · Global "+group),
+      node("p",eligible.join(" · ")),node("p","Base imprints range from one to four by grade. Each skill caps at +4. Enchant outcomes are random."));
+    for (const [id,card] of Object.entries(payload.cardItems)) if (card.name.startsWith(group+" ")) {
+      const p=node("p");
+      p.append(link(card.name+" · "+card.grade,payload.pools.sources.global+id)," · "+card.initialSlots+" base");
+      details.append(p);
+    }
+    target.append(details);
+    table("Most-used attached skills",arcanaConsensus(data,slot,"Most-used attached skills"));
+  }
+
   function renderGuide() {
-    const selected = $("guide-class").value, reference = classReference(selected);
+    const selected = $("guide-class").value, reference = guideReference();
+    const preview = $("guide-edition").value === "season2";
     const korea = reference.buildGuide, global = reference.globalGuide || {soul:{},stones:{},arcana:{},skills:{},traits:{}};
     $("guide-title").textContent = selected + " build guide";
-    $("guide-source").replaceChildren(link("NotMeter build guide",korea.source));
+    const sources = $("guide-source");
+    sources.replaceChildren(link("NotMeter · " + guideDate(korea.updated),korea.source));
+    if (preview || category==="arcana") sources.append(" · ",link("Global patch notes",global.patchSource));
     const sample = $("guide-region");
     const soul = category === "soul";
-    sample.querySelector('[value="consensus"]').textContent = soul ? "Consensus" : "NotMeter comparison";
+    sample.querySelector('[value="consensus"]').textContent = soul ? (preview ? "Preview Consensus" : "Consensus") :
+      category === "arcana" ? "Arcana Consensus" : "NotMeter comparison";
     for (const opt of sample.options)
       opt.disabled = !reference.globalGuide && opt.value !== "notmeter" && !(soul && opt.value === "consensus");
     sample.value = sample.querySelector('[value="'+guideRegion+'"]').disabled ? "notmeter" : guideRegion;
@@ -1567,6 +1786,9 @@
     if (consensus) for (const name of Object.keys(korea[category])) if (!options.includes(name)) options.push(name);
     if (category === "arcana") options.push("Set combinations");
     const group = options.includes(guideSelections[category]) ? guideSelections[category] : options[0];
+    const slotNames = soul ? guideSlotLabels : arcanaTypes;
+    const slot = Object.keys(slotNames).find(key => slotNames[key] === group) ?? group;
+    const indexSlot = (soul || category === "arcana") && reference.indexMeta?.slots[slot];
     $("guide-filter").replaceChildren(...options.map(name => option(name,name)));
     $("guide-filter").value = group;
     $("guide-filter-label").textContent = {soul:"Equipment slot",stones:"Stone type",arcana:"Arcana",skills:"Skill type"}[category];
@@ -1575,41 +1797,71 @@
     const active = category === "skills" && group === "Active skills";
     $("skill-filter-label").hidden = !active;
     $("consensus-note").hidden = !consensus;
-    const date = new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"America/New_York"})
-      .format(new Date(guide.updated));
-    $("guide-meta").textContent = (consensus ? (global.sampleSize ?? 0) + " Global and " + korea.sampleSize + " KR/TW" :
-      guide.sampleSize + " " + guide.service) + " " + selected + " players · " + date + ".";
-    if (consensus && soul) {
-      $("guide-meta").textContent = "NotMeter: " + (global.sampleSize ?? 0) + " Global and " + korea.sampleSize +
-        " KR/TW · Kisk: " + reference.ideals.sampleSize + " Korean PvE " + selected + " players.";
-      $("guide-source").append(" · ",link("Kisk rankings",reference.ideals.method));
+    const rankedCards = category === "arcana" && slot !== "Arcana6" && (indexSlot || reference.ideals.slots[slot]);
+    const meta = [];
+    if (consensus || region === "global") meta.push(sampleLabel(global,"Global"));
+    if (consensus || region === "notmeter") meta.push(sampleLabel(korea,"KR/TW"));
+    if (consensus && ((soul && !["Brooch","Seal"].includes(slot)) || rankedCards)) {
+      meta.push("Kisk · "+fm.format(reference.ideals.sampleSize)+" players ("+guideDate(reference.ideals.sampleDate)+")");
+      sources.append(" · ",link("Kisk rankings",reference.ideals.method));
+      const skillSource = reference.ideals.skillSourcesBySlot?.[slot] ?? reference.ideals.skillSource;
+      if (skillSource && reference.ideals.slots[slot]?.some(row=>row.source === "gearCard"))
+        sources.append(" · ",link("Kisk skills",skillSource));
+      if (indexSlot) {
+        const index = reference.indexMeta;
+        meta.push("Index · reviewed "+guideDate(index.reviewed));
+        const pages = new Set([...(index.sourcesBySlot?.[slot] ?? [index.source]),...(index.refreshPages ?? [])]);
+        for (const [i,url] of [...pages].entries())
+          sources.append(" · ",link("Aion2Index"+(i ? " "+(i+1) : ""),url));
+      }
     }
-    $("consensus-note").textContent = soul ? consensusNote :
-      "NotMeter combines player counts when both regions list a choice. A dash means the region did not list it.";
+    $("guide-meta").textContent = meta.join("  /  ");
+    $("guide-status").textContent = preview ?
+      "Preview only · " + seasonNotes[selected] + (selected !== "Brawler" ? " Samples include pre-patch gear." : "") :
+      "Automatic data · "+baselineName+". These historical samples and skill descriptions predate Global Season 2.";
+    $("consensus-note").textContent = (soul ? (preview ? consensusNote : automaticNote) :
+      "NotMeter combines player counts when both regions list a choice.") + " A dash means the source has no observation.";
+    if (category==="arcana") {
+      $("guide-status").textContent = "Arcana · Dec 18 review in both editions. "+(global.sampleStart<"2026-12-16" ? "Global includes pre-patch builds." : "Early Global sample.");
+      $("consensus-note").textContent = arcanaNote;
+    }
+    $("season-comparison").hidden = true;
+    $("season-comparison").replaceChildren();
+    if (preview && consensus && soul) previewPanel(selected,slot);
     const target = $("guide-sections");
     target.classList.toggle("comparison",consensus);
     target.replaceChildren();
 
-    function addUsage(title, globalRows = [], koreaRows = [], detailHeading = "", traitTable = false, kiskRows) {
+    if (consensus && ((soul && preview) || category==="arcana")) {
+      renderReview(target,selected,reference,slot,group,soul);
+      return;
+    }
+
+    function addUsage(title, globalRows = [], koreaRows = [], detailHeading = "", traitTable = false, kiskRows, indexGroup) {
       if (consensus) {
-        const pairs = kiskRows ? consensusUsage(globalRows,koreaRows,kiskRows) : compareUsage(globalRows,koreaRows,reference);
+        const pairs = kiskRows ? consensusUsage(globalRows,koreaRows,kiskRows,indexRows(reference,slot,indexGroup)) :
+          compareUsage(globalRows,koreaRows,reference);
         if (!pairs.length) return;
         if (traitTable) pairs.sort((a,b) => (a.global ?? a.korea).number - (b.global ?? b.korea).number);
         function regionalCell(row, sample) {
           if (!row) return "—";
+          if (row.used == null) return "No sample";
           return row.usage + "% · " + row.used + "/" + (row.sample ?? sample) + (row.detail ? " · " + row.detail : "");
         }
         if (kiskRows) {
-          target.append(guideTable(title,["Choice","Global","KR/TW","Kisk","Consensus"],pairs.map(row => [
+          const separate = preview && !soul;
+          if (separate) pairs.sort((a,b)=>(b.global?.usage ?? -1)-(a.global?.usage ?? -1) || (b.korea?.usage ?? -1)-(a.korea?.usage ?? -1));
+          target.append(guideTable(title,["Choice","Global","KR/TW","Kisk",...(indexSlot ? ["Aion2Index KR"] : []),...(separate ? [] : [preview ? "Preview" : "Consensus"])],pairs.map(row => [
             row.name,regionalCell(row.global,global.sampleSize),regionalCell(row.korea,korea.sampleSize),
-            row.kisk ? fm.format(row.kisk.usage) + "%" : "—",consensusFormat.format(row.usage) + "%"
+            row.kisk ? fm.format(row.kisk.usage) + "%" : "—",...(indexSlot ? [row.index ? fm.format(row.index.usage) + "%" : "—"] : []),
+            ...(separate ? [] : [consensusFormat.format(row.usage) + "%"])
           ])));
           return;
         }
         target.append(guideTable(title,["Choice","Global","KR/TW","Combined"],pairs.map(pair => [
           pair.name,regionalCell(pair.global,global.sampleSize),regionalCell(pair.korea,korea.sampleSize),
           pair.sample ? fm.format(Math.round(pair.usage * 10) / 10) + "% · " + pair.used + "/" + pair.sample :
-          pair.global ? "Global only" : "KR/TW only"
+          pair.global?.used != null ? "Global sample only" : pair.korea?.used != null ? "KR/TW sample only" : "No sample"
         ])));
       } else {
         const rows = region === "global" ? globalRows : koreaRows;
@@ -1617,7 +1869,7 @@
         const headings = [traitTable ? "Trait and effect" : "Choice","Players","Usage"];
         if (detailHeading) headings.push(detailHeading);
         target.append(guideTable(title,headings,rows.map(row => {
-          const fields = [row.name,row.used + "/" + (row.sample ?? guide.sampleSize),row.usage + "%"];
+          const fields = [row.name,row.used == null ? "No sample" : row.used + "/" + (row.sample ?? guide.sampleSize),row.usage == null ? "-" : row.usage + "%"];
           if (detailHeading) fields.push(row.detail || "—");
           return fields;
         })));
@@ -1625,12 +1877,11 @@
     }
 
     if (category === "soul") {
-      const slot = Object.keys(guideSlotLabels).find(key=>guideSlotLabels[key] === group) ?? group;
       const kisk = reference.ideals?.slots[slot] ?? [];
       const skills = new Set([...(global.soul[group]?.Skills ?? []),...(korea.soul[group]?.Skills ?? [])].map(row=>byName(row.name)));
       for (const [key,title] of [["Options","Stat lines"],["Skills","Skill lines"]]) {
         const rows = kisk.filter(row => (row.source === "gearCard" || skills.has(byName(row.effect))) === (key === "Skills"));
-        addUsage(title,global.soul[group]?.[key],korea.soul[group]?.[key],"",false,rows);
+        addUsage(title,global.soul[group]?.[key],korea.soul[group]?.[key],"",false,rows,key);
       }
     } else if (category === "stones") {
       addUsage(group,global.stones[group],korea.stones[group],"Total socketed");
@@ -1638,8 +1889,11 @@
     } else if (category === "arcana") {
       if (group === "Set combinations") addUsage(group,global.arcanaSets,korea.arcanaSets,"Reported total");
       else for (const key of ["Most-used cards","Most-used attached skills"]) {
-        addUsage(key,global.arcana[group]?.[key],korea.arcana[group]?.[key],key.includes("skills") ? "Level" : "");
+        const skills = key === "Most-used attached skills";
+        const ranked = skills && rankedCards ? reference.ideals.slots[slot] ?? [] : undefined;
+        addUsage(key,global.arcana[group]?.[key],korea.arcana[group]?.[key],skills ? "Level" : "",false,ranked,"Skills");
       }
+      if (group === "Scales") target.prepend(node("p","Scales is the sixth Arcana slot for the Punishment, Protection and Indomitability sets.","card-note"));
     } else if (active) {
       const choices = consensus ? unique([...global.skills[group],...korea.skills[group]].map(row => row.name)) :
         guide.skills[group].map(row => row.name);
@@ -1667,12 +1921,27 @@
     if (name === "planner") drawRail(railMode);
     if (name === "upgrade") renderUpgradePath();
     if (name !== "guide") return;
-    const guide = classReference($("guide-class").value).buildGuide;
-    if (!guideSelections.soul && itemIfLoaded() && own(guide.soul,guideSlot())) guideSelections.soul = guideSlot();
+    const guide = guideReference().buildGuide;
+    if (!guideSelections.soul && itemIfLoaded() && own(guide.soul,guideSlot(item()))) guideSelections.soul = guideSlot(item());
     $("guide-source").replaceChildren(link("NotMeter · Class Build Guide",guide.source));
     renderGuide();
   }
   $("open-guide").onclick = () => showView("guide");
+  $("guide-edition").onchange = renderGuide;
+  $("open-season-guide").onclick = () => {
+    $("planner").classList.add("guide-only");
+    $("guide-edition").value = "season2";
+    showView("guide");
+    $("guide-title").focus();
+  };
+  $("close-season-guide").onclick = () => {
+    $("planner").classList.remove("guide-only");
+    $("guide-view").hidden = true;
+    $("planner-view").hidden = false;
+    $("open-guide").setAttribute("aria-pressed","false");
+    $("open-planner").setAttribute("aria-pressed","true");
+    $("open-season-guide").focus();
+  };
   $("open-upgrade").onclick = () => showView("upgrade");
   $("guide-region").onchange = event => {
     guideRegion = event.target.value;
@@ -2069,7 +2338,10 @@
   $("refresh").onclick = () => loadLive(profileIdentity(bundle.snapshot),false,true);
   try {
     if (!window.AionSoulBinding) throw new Error("The probability engine is missing.");
-    if (!window.AION_CLASS_DATA) throw new Error("The class reference data could not be loaded.");
+    if (!window.AION_CLASS_DATA?.season2) throw new Error("The class reference data could not be loaded.");
+    $("guide-class").replaceChildren(...Object.keys(window.AION_CLASS_DATA.season2).sort().map(name=>option(name,name)));
+    $("guide-class").value = "Cleric";
+    $("guide-edition").querySelector('[value="current"]').textContent = "Automatic · " + baselineName;
     readSavedCharacters().catch(() => {
       profileDb = null;
       $("save-character").title = "Browser storage is unavailable.";

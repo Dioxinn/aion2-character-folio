@@ -1,12 +1,31 @@
 # AION 2 Character Folio
 
-Character Folio helps AION 2 Global players decide **which piece of gear to reroll, which line to replace, and what to keep if it lands**. It reads your equipped gear from the public armory and uses the stat and skill pools for each item to calculate your odds. You can follow the PvE rankings for your class or set your own priorities.
+Character Folio helps AION 2 Global players decide **which piece to reroll, which line to replace, and which results to keep**. It reads your equipped gear from the public armory. The class guide shows what other players use. The inspector estimates your next roll when the item and its rules are supported.
 
-**[Download the Windows app](../../releases/latest/download/Aion2CharacterFolio.exe)** · [Release notes and source downloads](../../releases/latest)
+**[Download v1.3.0 Index for Windows](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/Aion2CharacterFolio.exe)** · [Classic](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/Aion2CharacterFolioClassic.exe) · [Searchable roll audit](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/AION2_Roll_Audit_v1.3.0.html) · [Changelog](CHANGELOG.md) · [SHA-256](https://github.com/Dioxinn/aion2-character-folio/blob/downloads-v1.3.0/SHA256SUMS.txt)
 
-Open the executable on 64-bit Windows with Microsoft Edge WebView2 Runtime installed. Enter your character name, choose your Global region, then select the result on your server. The app starts with an empty roster and keeps the characters you add on your PC.
+Open either executable on 64-bit Windows with the Microsoft Edge WebView2 Runtime installed. Enter your character name, choose your Global region, and select the result on your server. First launch starts with an empty roster. The **Dark mode** switch follows your system appearance until you choose a theme.
 
-The **Dark mode** switch in the upper-right corner is available from the first screen. The app follows your system appearance until you choose a theme, then remembers your choice. [Changelog](CHANGELOG.md)
+## Which build should I use?
+
+The v1.3.0 Windows packages are on the [versioned downloads branch](https://github.com/Dioxinn/aion2-character-folio/tree/downloads-v1.3.0). Use the direct links above for this version.
+
+Choose **Index** if you're starting fresh. Choose **Classic** if you want to keep the equipment recommendations from v1.1.0. Both builds share a local profile and include the same Season 2 review and updated Arcana data. Older profiles do not record which build you used.
+
+| Build | Windows download | Automatic Soul Binding recommendations |
+| --- | --- | --- |
+| **Index** | `Aion2CharacterFolio.exe` | December 7 snapshot with Kisk and Aion2Index sharing the ranked Korean component |
+| Classic | `Aion2CharacterFolioClassic.exe` | v1.1.0 snapshot with Kisk supplying the ranked Korean component |
+
+## What's new in v1.3.0
+
+Open **Browse Season 2 class guides** from the start screen or jump to an equipped item from its inspector. The guide works without a character lookup.
+
+- **Check a roll.** A line can belong to a Global slot even when the Global usage sample has no entry for it. The target picker uses the item's available effects. A missing Global observation alone no longer disables a valid target.
+- **Check the evidence.** The guide explains its confidence in each comparison. A close cutoff, a small sample or disagreement between regions can make the preferred line unstable.
+- **Compare Arcana.** Review cards, attached skills and set combinations across all nine classes, including Scales and Brawler.
+
+The **Reference data** menu changes the guide view. Browsing the new equipment comparison leaves your automatic equipment rankings and saved custom priorities intact.
 
 ## Read your equipment at a glance
 
@@ -14,7 +33,7 @@ The **Character board** shows your weapons, armor, accessories, runes and Arcana
 
 ![Character board for an example Cleric, with Dawnwatch Gauntlets selected and their equipped effects visible in the right panel.](docs/screenshots/character-board.png)
 
-*All four screenshots use the released interface with an invented Cleric named Lumen Vale and an illustrative loadout.*
+*The four screenshots illustrate an earlier interface using a fictional Cleric and example gear. Your percentages depend on the item and ranking you choose.*
 
 ## Decide what counts as a successful reroll
 
@@ -39,9 +58,61 @@ In the example loadout, the shield comes first at **24.69%**, followed by the ma
 
 ## Choose what “ideal” means for your build
 
-The **Class guide** covers Assassin, Brawler, Chanter, Cleric, Gladiator, Ranger, Sorcerer, Spiritmaster and Templar. Browse **Soul Bind**, **Manastones**, **Arcana**, or **Skills & traits**, then filter by class, sample, and slot or skill. Coverage varies by class and source. Brawler has Korea/Taiwan and Kisk data in this version.
+The **Class guide** covers Assassin, Brawler, Chanter, Cleric, Gladiator, Ranger, Sorcerer, Spiritmaster and Templar. Browse **Soul Bind**, **Manastones**, **Arcana**, or **Skills & traits**, then filter by class, sample, and slot or skill.
 
-For Soul Binding, **Consensus** averages the usage percentages from NotMeter Global, NotMeter Korea/Taiwan and Kisk Korea, with equal weight and zero for an unlisted effect. For example, the Cleric glove guide gives **Perfect Chance** an **83% Consensus score** from source values of 60%, 100% and 89%. That score describes how often players chose the effect. The reroll inspector uses the item’s outcome weights to calculate how often you can roll it.
+### Soul Binding and protection
+
+The [December 18 comparison](reference/usage-v1.3.json) includes **843 Global and 457 KR/TW** NotMeter character entries. Brawler accounts for 43 of the Global entries. All eight returning Global classes still include snapshots from before the [December 16 patch](https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2). The ranked Index equipment sample contains 1,915 entries. The later Dec 18 pass matched 1,009 existing values and added four more. The remaining 902 retain their earlier readings. The [earlier Season 2 preview](reference/season2.json) remains available as a historical reference.
+
+Each of three components contributes one third of a Soul Binding score.
+
+1. NotMeter Global PvE usage.
+2. NotMeter KR/TW PvE usage.
+3. Ranked Korean PvE usage. The Index model averages the available Kisk and Aion2Index percentages for that slot and effect. If only one reports a value, it supplies the full third. Classic uses Kisk.
+
+If an entire component is missing, the formula assigns it zero points. The missing value still means **unknown**. An observed 0% is a separate result. Standard comparisons rank Global-observed effects in the slot pool and use six preferred lines, or four on bracelets. A preferred line stays protected even below 30%. A line outside those picks also stays protected at 30% or above. The actual item's capacity and your pins can change the plan.
+
+### Reading confidence
+
+Confidence describes the evidence for a ranking. The inspector calculates the chance of obtaining an effect separately.
+
+| Indicator | What can trigger it |
+| --- | --- |
+| Low | No matching Global template or Global observation, fewer than 50 Global players, a Global versus KR/TW difference of at least 40 percentage points, or a ranking cutoff within 1.67 points |
+| Moderate | No low-confidence flag, but incomplete regional coverage, fewer than 50 KR/TW players, a mixed-patch Global sample, conflicting supplemental evidence or a Soul Binding score within half a point of 30% |
+| High | None of the checks above raised a concern |
+
+For equipment, the cutoff compares the last preferred line with the next eligible one. For Arcana it compares the two leading Global-observed choices. The indicator explains uncertainty without changing your pins or adding votes to the score.
+
+### Arcana Consensus
+
+Cards and set combinations split the score equally between NotMeter Global and KR/TW. For example, the December 18 Cleric samples show Scales of Punishment at 39% Global and 83% KR/TW. Their average is **61%**. Aion2Index's [Global top 250](https://aion2index.com/classes/cleric) ranks characters by combat power and serves as a separate comparison.
+
+Attached skills use the three-component calculation when the card slot has ranked Korean skill data. With no comparable ranked list for that slot, they use the two regional guides equally. Kisk's Scales entries repeated Chalice values for all nine classes, so Folio excludes that duplicate. Global-observed choices appear first. See the [card-specific skill lists](reference/cards-v1.3.json) for Chalice, Parchment, Compass, Bell, Mirror and Scales.
+
+### Which rolls differ by region?
+
+The [roll audit](reference/pools-v1.3.json) compares 13 standard slot templates. It covers 255 Global slot and stat pairs, 32 sampled Global items and 251 KR/TW pairs. The Korean lists matched the Soul Binding tooltips for one Taiwan item per slot. Among these templates, 14 pairs appear only in KR/TW and 18 only in Global. Each row links to the Taiwan sample. An em dash means no difference on that side.
+
+| Slot | In the KR/TW template only | In the Global template only |
+| --- | --- | --- |
+| [Main hand](https://tw.ncsoft.com/aion2/info/item?detail=item_110130045_0_0) | — | — |
+| [Off-hand](https://tw.ncsoft.com/aion2/info/item?detail=item_115030045_0_0) | — | — |
+| [Helmet](https://tw.ncsoft.com/aion2/info/item?detail=item_210330040_0_0) | Endurance Penetration | Weapon Damage Tolerance |
+| [Shoulder](https://tw.ncsoft.com/aion2/info/item?detail=item_210430040_0_0) | Attack increase, Endurance | Double Chance, Perfect Resist |
+| [Torso](https://tw.ncsoft.com/aion2/info/item?detail=item_210130040_0_0) | Double Chance, Endurance | Perfect Chance, Weapon Damage Tolerance |
+| [Pants](https://tw.ncsoft.com/aion2/info/item?detail=item_210230040_0_0) | Defense increase | Multi-hit Resist |
+| [Gloves](https://tw.ncsoft.com/aion2/info/item?detail=item_210530040_0_0) | Double Resist | Multi-hit Resist |
+| [Boots](https://tw.ncsoft.com/aion2/info/item?detail=item_210630040_0_0) | Endurance | Endurance Penetration |
+| [Cape](https://tw.ncsoft.com/aion2/info/item?detail=item_210730040_0_0) | Perfect Chance, Regeneration | Endurance, Endurance Penetration |
+| [Necklace](https://tw.ncsoft.com/aion2/info/item?detail=item_310130040_0_0) | Attack increase | Combat Speed, Might, Precision |
+| [Earring](https://tw.ncsoft.com/aion2/info/item?detail=item_310230040_0_0) | Perfect Chance | Might, Move Speed, Precision |
+| [Ring](https://tw.ncsoft.com/aion2/info/item?detail=item_310330040_0_0) | — | Might, Precision |
+| [Bracelet](https://tw.ncsoft.com/aion2/info/item?detail=item_310430041_0_0) | Space [Israphel], Time [Siel] | — |
+
+On the Taiwan item page, select the question mark beside **靈魂刻印** to view its Soul Binding lines. These tooltips confirm the listed effects. The audit uses Korea's disclosures for initial weights. Taiwan's roll probabilities remain unverified. Item variants can have different lines and capacities, and other catalog items were checked at the template level. A Heroic label alone never establishes a seventh line. Where Global roll rules remain unverified, compare equipped effects manually and leave the odds unresolved.
+
+The Global weights in the audit describe the stat pool after selecting a stat roll. Korean initial weights can include a skill branch. Neither set by itself establishes an item's Sync probabilities. Folio treats Restoration and Regeneration as names for the same effect.
 
 ![Cleric glove guide comparing Global, Korea/Taiwan, Kisk and Consensus usage for individual stat and skill lines.](docs/screenshots/class-guide.png)
 
@@ -59,11 +130,14 @@ The desktop host keeps roster data in IndexedDB and settings in the private WebV
 
 ## Building from source
 
-Use Windows x64, Windows PowerShell 5.1 or later, Python 3.9 or later, and the Windows .NET Framework 4.x C# compiler. Run this from the source directory:
+Use Windows x64, Windows PowerShell 5.1 or later, Python 3.9 or later, and the Windows .NET Framework 4.x C# compiler. Run one of these commands from the source directory.
 
 ```powershell
-.\build.ps1
+.\build.ps1 -Baseline v1.1.0      # Classic
+.\build.ps1 -Baseline IndexPreview # Index (default)
 ```
+
+Both commands write the same local executable name. Save a copy before switching builds if you need both.
 
 The build prepares the bundled class and item tables, downloads WebView2 SDK 1.0.1264.42 from NuGet on the first build, verifies the hashes of its three components, and writes `build\Aion2CharacterFolio.exe`. The runtime is a separate Windows prerequisite. [Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
 
@@ -75,14 +149,27 @@ For an offline build, pass `-SdkDirectory` with the extracted SDK. Place the two
 | --- | --- |
 | `desktop/Desktop.cs` | Windows host, embedded asset handling and allowlisted armory requests |
 | `web/ui/` and `web/index.html` | Character search, gear inspector, quick switching and class guides |
-| `web/engine/engine.js` | Effect rankings and probability calculations |
+| `web/engine/engine.js` | Imprint capacity and probability calculations |
+| `web/engine/consensus.js` | Regional scoring, card comparisons, confidence checks and source context |
 | `reference/` | Editable aggregate class statistics and item pool weights |
 | `prepare.py` and `build.ps1` | Assemble the reference tables and compile the desktop executable |
 | `tests/` | First-run, search, calculation and local-save regression checks using invented inputs |
 
 ### Running the interface checks
 
-With Node.js, Chrome and Python available, run:
+The data and capacity tests require Node.js and Python. Test each build after preparing its data.
+
+```powershell
+python prepare.py --baseline v1.1.0
+node tests/season2.cjs
+node tests/audit.cjs
+python prepare.py --baseline IndexPreview
+node tests/season2.cjs
+node tests/audit.cjs
+node tests/imprint-capacity.cjs
+```
+
+For the interface checks, use Chrome and Playwright.
 
 ```powershell
 python prepare.py
@@ -96,4 +183,14 @@ The test intercepts armory requests and creates a temporary browser profile. It 
 
 The original application code, build scripts, tests and documentation use the [MIT License](LICENSE). The bundled fonts use the [SIL Open Font License](web/ui/fonts/OFL.txt). The separate WebView2 SDK carries its [Microsoft license](licenses/WebView2.txt).
 
-AION 2 is a game by NCSOFT. Character Folio is an independent fan project. Game names and third-party materials belong to their respective owners. The aggregate reference snapshot draws on [NotMeter](https://notmeter.com/?view=setup-guide), [Kisk](https://kisk.app/scoring) and [Aion2.gg](https://aion2.gg/tools/soul-imprint). Source links are preserved with the tables.
+AION 2 is a game by NCSOFT. Character Folio is an independent fan project. Game names and third-party materials belong to their respective owners. The usage tables are bundled snapshots. Refreshing a character retrieves their equipment, while the reference tables stay at the dates shipped with the build.
+
+| Source | How Folio uses it |
+| --- | --- |
+| [NotMeter](https://notmeter.com/?view=setup-guide), [Kisk](https://kisk.app/scoring), [Aion2Index](https://aion2index.com) | Regional PvE samples and ranked Korean data. Index Upgrades percentages come from the Korean PvE comparison. Its source review date records when the pages were checked. The underlying sample date is unknown. |
+| [CielUI](https://cielui.com/stats/engrave) and [GamersTogether (aion2.gamerstogether.cz)](https://aion2.gamerstogether.cz/en/soul-bind/cleric/) | Direct Korean PvE slot checks and selected supplemental observations. Both Kisk and GamersTogether draw on CielUI. Repeated figures receive no additional vote. |
+| [AionFlex](https://aionflex.gg/builds/cleric) and [Shugo.GG](https://shugo.gg/builds/cleric) | Hard-content results by equipment family or skill anywhere on gear, and mixed PvE/PvP slot comparisons, respectively. |
+| [Aion 2 Maps](https://aion2maps.com/guides/), [MetaBot](https://metabot.gg/en/aion-2/methodology), [AION2 Hive](https://aion2.bnshive.com/gl/en-us/stats/equipment/soulbind) | Class guides, item and skill details, and distributions of stat entries across classes. |
+| [Aion2.gg](https://aion2.gg/tools/soul-imprint), [AION2 Hub](https://aion2hub.com/database/items/110920011), [Questlog](https://questlog.gg/aion-2/en/db/item/110920011) and [NCSOFT probability disclosures](https://probability.plaync.com/aion2/view?probCategoryId=68f1fb1657c8986afe4405ef) | Equipment templates, item capacities and regional roll tables. |
+
+The [supplemental source records](reference/sources.json) include scope, dates and links. They help explain disagreements and illustrate how a missing observation could affect a score. They have no automatic voting weight.

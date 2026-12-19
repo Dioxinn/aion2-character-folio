@@ -8,6 +8,7 @@
   <script src="ui/theme.js"></script>
   <link rel="stylesheet" href="ui/style.css">
   <script defer src="engine/engine.js"></script>
+  <script defer src="engine/consensus.js"></script>
   <script defer src="ui/data.js"></script>
   <script defer src="ui/armory.js"></script>
   <script defer src="ui/app.js"></script>
@@ -52,6 +53,7 @@
       <p id="find-status" class="helper" role="status"></p>
       <ul id="character-matches" aria-label="Matching characters"></ul>
       <button id="more-characters" type="button" hidden>Show more matches</button>
+      <button id="open-season-guide" type="button" aria-controls="guide-view">Browse Season 2 class guides</button>
     </section>
     <p class="notice" id="feedback" role="status" hidden></p>
     <div id="character-content">
@@ -92,6 +94,10 @@
           </h2>
           <div id="editor" hidden>
           <button id="editor-back" type="button" hidden>← Back to upgrade path</button>
+          <div id="season-inspector" class="season-inspector" hidden>
+            <span id="season-inspector-note"></span>
+            <button type="button" id="inspect-season">Compare in class guide</button>
+          </div>
           <div class="item-layout">
             <div class="equipment-card">
               <div class="card-head">
@@ -192,8 +198,20 @@
       <p id="upgrade-empty" class="helper" hidden>No suggested rerolls are available for this loadout.</p>
     </section>
     <section id="guide-view" class="panel guide" aria-labelledby="guide-title" hidden>
-      <div class="eyebrow">Global &amp; Korea / Taiwan · PvE</div>
-      <h2 id="guide-title">Cleric build guide</h2>
+      <div class="season-heading">
+        <div>
+          <div class="eyebrow">Global &amp; Korea / Taiwan · PvE</div>
+          <h2 id="guide-title" tabindex="-1">Cleric build guide</h2>
+        </div>
+        <label class="guide-field">Reference data
+          <select id="guide-edition">
+            <option value="season2">Season 2 preview · Dec 18</option>
+            <option value="current">Current automatic data</option>
+          </select>
+        </label>
+        <button id="close-season-guide" type="button">Back to character search</button>
+      </div>
+      <p id="guide-status" class="season-status"></p>
       <p class="helper" id="guide-meta"></p>
       <nav id="guide-categories" class="view-switch" aria-label="Build categories">
         <button type="button" data-category="soul" aria-pressed="true">Soul Bind</button>
@@ -209,6 +227,7 @@
         <label class="guide-field"><span id="guide-filter-label"></span><select id="guide-filter"></select></label>
         <label id="skill-filter-label" class="guide-field" hidden>Skill<select id="skill-filter"></select></label>
       </div>
+      <section id="season-comparison" aria-label="Season 2 comparison" hidden></section>
       <div id="guide-sections"></div>
       <p id="consensus-note" class="card-note"></p>
       <div id="guide-source" class="card-note"></div>

@@ -18,8 +18,9 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("AION 2 Character Folio")]
 [assembly: AssemblyProduct("AION 2 Character Folio")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 
 internal static class Program {
     internal static readonly Assembly Package = Assembly.GetExecutingAssembly();
@@ -92,7 +93,12 @@ internal sealed class Desktop : Form {
     };
     internal Desktop(string home) {
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-        Text="AION 2 Character Folio"; Size=new Size(1320,900); MinimumSize=new Size(360,480);
+#if CLASSIC
+        Text="AION 2 Character Folio v1.3.0 (Classic)";
+#else
+        Text="AION 2 Character Folio v1.3.0 (Index)";
+#endif
+        Size=new Size(1320,900); MinimumSize=new Size(360,480);
         StartPosition=FormStartPosition.CenterScreen; view.Dock=DockStyle.Fill; Controls.Add(view);
         timer.Tick+=(s,e)=>{if(activate.WaitOne(0)) {if(WindowState==FormWindowState.Minimized) WindowState=FormWindowState.Normal; Activate();}};
         Shown+=async (s,e)=>{
@@ -109,7 +115,9 @@ internal sealed class Desktop : Form {
                 core.NewWindowRequested+=(v,p)=>{
                     p.Handled=true; Uri url;
                     if (p.IsUserInitiated && Uri.TryCreate(p.Uri,UriKind.Absolute,out url) && SafeHttps(url) &&
-                        new[]{"notmeter.com","kisk.app","questlog.gg","aion2.gg","aion2data.com","aion2.plaync.com"}.Contains(url.Host))
+                        new[]{"notmeter.com","kisk.app","aion2index.com","questlog.gg","aion2.gg","aion2data.com","aion2.plaync.com",
+                              "aion2hub.com","probability.plaync.com","tw.ncsoft.com","cielui.com","aion2.gamerstogether.cz",
+                              "aionflex.gg","shugo.gg","aion2maps.com","metabot.gg","aion2.bnshive.com"}.Contains(url.Host))
                         try {Process.Start(new ProcessStartInfo(url.AbsoluteUri){UseShellExecute=true});} catch { }
                 };
                 core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
