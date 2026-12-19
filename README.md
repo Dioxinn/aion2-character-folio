@@ -2,7 +2,7 @@
 
 Character Folio helps AION 2 Global players decide **which piece to reroll, which line to replace, and which results to keep**. It reads your equipped gear from the public armory. The class guide shows what other players use. The inspector estimates your next roll when the item and its rules are supported.
 
-**[Download AION 2 Character Folio v1.3.0 for Windows](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/Aion2CharacterFolio.exe)** · [Searchable roll audit](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/AION2_Roll_Audit_v1.3.0.html) · [Changelog](CHANGELOG.md) · [SHA-256](https://github.com/Dioxinn/aion2-character-folio/blob/downloads-v1.3.0/SHA256SUMS.txt)
+**[Download AION 2 Character Folio v1.3.0 for Windows](https://github.com/Dioxinn/aion2-character-folio/releases/download/v1.3.0/Aion2CharacterFolio.exe)** · [Searchable roll audit](https://github.com/Dioxinn/aion2-character-folio/releases/download/v1.3.0/AION2_Roll_Audit_v1.3.0.html) · [Changelog](CHANGELOG.md) · [SHA-256](https://github.com/Dioxinn/aion2-character-folio/releases/download/v1.3.0/SHA256SUMS.txt)
 
 Open `Aion2CharacterFolio.exe` on 64-bit Windows with the Microsoft Edge WebView2 Runtime installed. Enter your character name, choose your Global region, and select the result on your server. First launch starts with an empty roster. The **Dark mode** switch follows your system appearance until you choose a theme.
 
