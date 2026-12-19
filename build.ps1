@@ -1,17 +1,13 @@
 [CmdletBinding()]
 param(
     [string]$SdkDirectory,
-    [string]$Python = 'python',
-    [ValidateSet('IndexPreview','v1.1.0')]
-    [string]$Baseline = 'IndexPreview'
+    [string]$Python = 'python'
 )
 $ErrorActionPreference = 'Stop'
-# Keep the PowerShell option, the embedded tables and the desktop title in sync.
-$Baseline = if ($Baseline -eq 'v1.1.0') { 'v1.1.0' } else { 'IndexPreview' }
 $root = $PSScriptRoot
 $build = Join-Path $root 'build'
 $version = '1.0.1264.42'
-& $Python (Join-Path $root 'prepare.py') --baseline $Baseline
+& $Python (Join-Path $root 'prepare.py')
 if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the game tables.' }
 
 # Build against the published WebView2 SDK. An offline build can supply the
@@ -31,7 +27,6 @@ $out = Join-Path $build 'Aion2CharacterFolio.exe'
 $arguments = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/debug-', "/out:$out",
     '/reference:System.dll', '/reference:System.Core.dll', '/reference:System.Windows.Forms.dll',
     '/reference:System.Drawing.dll', '/reference:System.Net.Http.dll', '/reference:System.Web.dll')
-if ($Baseline -eq 'v1.1.0') { $arguments += '/define:CLASSIC' }
 
 $hashes = [ordered]@{
     'Microsoft.Web.WebView2.Core.dll' = 'B1A3B02A593D89F14CB8D6B0B52746CD7F20028089D99810B56377B249577702'

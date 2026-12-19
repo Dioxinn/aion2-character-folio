@@ -1,6 +1,6 @@
 "use strict";
 
-// Run after prepare.py or build.ps1 for either supported automatic baseline.
+// Run after prepare.py or build.ps1.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -10,8 +10,7 @@ const generated = read("build/data.js").trim();
 const prefix = "window.AION_CLASS_DATA = ";
 assert.ok(generated.startsWith(prefix) && generated.endsWith(";"));
 const payload = JSON.parse(generated.slice(prefix.length,-1));
-const indexed = payload.baseline === "IndexPreview";
-assert.ok(indexed || payload.baseline === "v1.1.0");
+assert.ok(!Object.hasOwn(payload,"baseline"));
 const original = JSON.parse(read("reference/aion2index-pve.json"));
 const names = Object.keys(payload.season2);
 assert.equal(names.length,9);
@@ -23,7 +22,7 @@ let total = 0, changed = 0, swaps = 0, indexedSlots = 0;
 const unprotected = [];
 for (const name of names) {
   const legacy = JSON.parse(read("reference/classes/"+name+".json"));
-  if (indexed && original.classes[name]) {
+  if (original.classes[name]) {
     legacy.indexMeta = {...original.classes[name],reviewed:original.reviewed};
   }
   assert.deepEqual(payload.guides[name],legacy,name+" automatic data changed");
@@ -77,16 +76,16 @@ for (const name of names) {
   }
 }
 assert.deepEqual([globalN,regionalN,kiskN,traits,noSample,indexedSlots],[835,448,7864,1080,25,117]);
-assert.deepEqual([total,changed,swaps],indexed ? [96,29,31] : [96,34,37]);
+assert.deepEqual([total,changed,swaps],[96,29,31]);
 assert.deepEqual(unprotected.sort(),[
   "Cleric/Boots/Critical Hit","Cleric/Cape/Critical Hit","Cleric/Gloves/Critical Hit",
   "Sorcerer/Cape/Weapon Damage Tolerance","Sorcerer/Shoulder/Accuracy","Spiritmaster/Necklace/Critical Hit"
 ]);
 const gloves = compareSlot(payload,"Cleric","Gloves");
 const perfect = rank => rank.all.find(row => row.name === "Perfect Chance");
-assert.equal(perfect(gloves.active).usage,indexed ? 250/3 : 83);
+assert.equal(perfect(gloves.active).usage,250/3);
 assert.equal(perfect(gloves.next).usage,81);
 assert.ok(gloves.active.keep.has("critical hit"));
 assert.ok(gloves.lost.some(row => row.name === "Critical Hit"));
 assert.equal(JSON.stringify(payload)===before,true,"Preview mutated a reference table");
-console.log("PASS",payload.baseline,"automatic tables preserved,",total,"six-line lists,",changed,"preview changes,",swaps,"swaps.");
+console.log("PASS automatic tables preserved,",total,"six-line lists,",changed,"preview changes,",swaps,"swaps.");

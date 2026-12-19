@@ -525,10 +525,8 @@
       b.usage - a.usage || Number(Boolean(b.korea)) - Number(Boolean(a.korea)));
   }
   const consensusFormat = new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
-  const baselineName = window.AION_CLASS_DATA?.baseline === "v1.1.0" ? "v1.1.0" : "Dec 7 Index";
+  const automaticDate = "Dec 7";
   const consensusNote = "NotMeter Global, NotMeter KR/TW and ranked Korean usage each supply one third of Consensus. The Korean third averages the available Kisk and Aion2Index percentages. A component with no percentage for a line contributes 0%.";
-  const automaticNote = baselineName === "v1.1.0" ?
-    "Consensus averages NotMeter Global, NotMeter KR/TW and Kisk. Each missing component contributes 0%." : consensusNote;
   function slotTrends(gear = item()) {
     // No guide selector or wall clock can promote a preview into the planner.
     if (arcanaTypes[gear.slot]) return arcanaConsensus(window.AION_CLASS_DATA.review[className()],gear.slot,"Most-used attached skills");
@@ -1012,7 +1010,7 @@
     $("ranking-label").hidden = !trends.length && !book.entries.length;
     if (!hasRankings) return;
     const players = className() + " players";
-    $("ideal-context").textContent = {consensus:arcana ? arcanaNote : automaticNote+" Confidence uses the Dec 18 review. Open a badge to see why.",
+    $("ideal-context").textContent = {consensus:arcana ? arcanaNote : consensusNote+" Confidence uses the Dec 18 review. Open a badge to see why.",
       custom:referencePlan.manualOnly ? "Comparison goals only. Item-specific roll options and odds are unverified." :
         "Pinned effects first. Consensus fills the remaining places in usage order.",
       global:"Share of " + (data?.globalGuide?.sampleSize ?? 0) + " Global PvE " + players + " with each effect.",
@@ -1085,7 +1083,7 @@
       const evidence = checked.get(key);
       if (evidence && mode === "consensus") {
         const badge = evidenceBadge(evidence,!arcana);
-        if (!arcana) badge.append(node("p", "Dec 18 review · "+percent(evidence.usage)+". The main score uses "+baselineName+"."));
+        if (!arcana) badge.append(node("p", "Dec 18 review · "+percent(evidence.usage)+". The main score uses "+automaticDate+"."));
         action.append(badge);
       }
     }
@@ -1572,7 +1570,7 @@
     const best = arcana && arcanaConsensus(window.AION_CLASS_DATA.review[cls],slot).find(r=>r.global);
     const note = arcana ? (best ? best.name+" · "+percent(best.usage)+" Consensus · "+best.confidence.level+" confidence" : arcana+" · No Global card sample.") :
       needsSeasonTwoWeights(gear,cls) ? "Season 2 · Global roll weights are unverified. Compare observed builds only." :
-      "Automatic data · " + baselineName + ". " + (notices[0] ? "Season 2 preview · " + notices[0] :
+      "Automatic data · " + automaticDate + ". " + (notices[0] ? "Season 2 preview · " + notices[0] :
       delta?.incoming.length ? "Season 2 preview adds " + list.format(delta.incoming.map(row=>row.name)) + "." :
       "Season 2 is available for comparison.");
     $("season-inspector-note").textContent = note;
@@ -1595,7 +1593,7 @@
     const title = changed ? "Changes to the preferred effects" : "Same preferred effects";
     panel.append(node("h3",title));
     const columns = node("div",null,"season-columns");
-    for (const [label,rows,highlight] of [["Automatic · " + baselineName,active.top,outgoing],
+    for (const [label,rows,highlight] of [["Automatic · " + automaticDate,active.top,outgoing],
         ["Season 2 preview",next.top,incoming]]) {
       const col = node("div"), group = node("ol");
       col.append(node("h4",label),group);
@@ -1743,10 +1741,10 @@
     const best=cards.find(r=>r.global);
     if (best) target.append(node("p",best.name+" · "+percent(best.usage)+" Consensus · "+best.confidence.level+" confidence","season-status"));
     if (group==="Scales") {
-      target.append(node("p","Scales skills use both NotMeter regions. Kisk repeats the Chalice list here. Index Global top 250 reports "+percent(data.indexMeta.globalScales)+" Scales adoption, shown separately.","card-note"));
+      target.append(node("p","Scales skills use both NotMeter regions. Kisk repeats the Chalice list here. Aion2Index Global top 250 reports "+percent(data.indexMeta.globalScales)+" Scales adoption, shown separately.","card-note"));
     }
     if (slot==="Arcana1" && data.indexMeta.alternateChalice) {
-      const p=node("p","Index Chalice lists differ. The primary list alone contributes. ","card-note");
+      const p=node("p","Aion2Index Chalice lists differ. The primary list alone contributes. ","card-note");
       p.append(link("Alternate list",data.indexMeta.alternateChalice.source));
       target.append(p);
     }
@@ -1809,7 +1807,7 @@
         sources.append(" · ",link("Kisk skills",skillSource));
       if (indexSlot) {
         const index = reference.indexMeta;
-        meta.push("Index · reviewed "+guideDate(index.reviewed));
+        meta.push("Aion2Index · reviewed "+guideDate(index.reviewed));
         const pages = new Set([...(index.sourcesBySlot?.[slot] ?? [index.source]),...(index.refreshPages ?? [])]);
         for (const [i,url] of [...pages].entries())
           sources.append(" · ",link("Aion2Index"+(i ? " "+(i+1) : ""),url));
@@ -1818,11 +1816,11 @@
     $("guide-meta").textContent = meta.join("  /  ");
     $("guide-status").textContent = preview ?
       "Preview only · " + seasonNotes[selected] + (selected !== "Brawler" ? " Samples include pre-patch gear." : "") :
-      "Automatic data · "+baselineName+". These historical samples and skill descriptions predate Global Season 2.";
-    $("consensus-note").textContent = (soul ? (preview ? consensusNote : automaticNote) :
+      "Automatic data · "+automaticDate+". These historical samples and skill descriptions predate Global Season 2.";
+    $("consensus-note").textContent = (soul ? consensusNote :
       "NotMeter combines player counts when both regions list a choice.") + " A dash means the source has no observation.";
     if (category==="arcana") {
-      $("guide-status").textContent = "Arcana · Dec 18 review in both editions. "+(global.sampleStart<"2026-12-16" ? "Global includes pre-patch builds." : "Early Global sample.");
+      $("guide-status").textContent = "Arcana · Dec 18 review. "+(global.sampleStart<"2026-12-16" ? "Global includes pre-patch builds." : "Early Global sample.");
       $("consensus-note").textContent = arcanaNote;
     }
     $("season-comparison").hidden = true;
@@ -2341,7 +2339,7 @@
     if (!window.AION_CLASS_DATA?.season2) throw new Error("The class reference data could not be loaded.");
     $("guide-class").replaceChildren(...Object.keys(window.AION_CLASS_DATA.season2).sort().map(name=>option(name,name)));
     $("guide-class").value = "Cleric";
-    $("guide-edition").querySelector('[value="current"]').textContent = "Automatic · " + baselineName;
+    $("guide-edition").querySelector('[value="current"]').textContent = "Automatic · " + automaticDate;
     readSavedCharacters().catch(() => {
       profileDb = null;
       $("save-character").title = "Browser storage is unavailable.";

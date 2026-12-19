@@ -8,7 +8,7 @@
 - Added Consensus confidence indicators with reasons for close cutoffs, regional splits, missing observations, small samples and mixed-patch data. The updated Soul Binding comparison covers 843 Global and 457 KR/TW entries.
 - Added supplemental source checks. Shared Korean data, mixed PvE/PvP builds and performance summaries carry no additional vote.
 - Updated Arcana Consensus across all six slots and nine classes. Cards and sets give Global and KR/TW equal weight. Attached skills include ranked Korea where comparable slot evidence exists. Scales excludes Kisk's repeated Chalice list.
-- Kept both automatic equipment snapshots and the 30% protection rule. Index is the primary Windows download. Classic retains the v1.1.0 equipment model.
+- Consolidated v1.3.0 into one Windows download. Automatic gear Consensus averages the available Kisk and Aion2Index percentages for its ranked Korean share and keeps the 30% protection rule.
 
 ## v1.2.0 · December 18, 2026 · Local preview
 
@@ -16,7 +16,7 @@
 - Compare the current automatic picks with the December 18 preview. The guide marks effects entering and leaving the list, possible changes to reroll protection, regional differences, and close cutoffs. The preview has no effect on saved custom rankings or automatic choices.
 - Updated skill specialties, manastones, Arcana sets, and Scales. Brawler has a provisional Global guide based on 35 players. The guide distinguishes missing samples from observed zero usage.
 - Added capacity checks for an extra Heroic line and allowed manual comparisons on unsupported equipment. The planner withholds estimated odds for Heroic and Brawler gear until suitable roll weights are verified.
-- The Classic build retains v1.1.0 automatic data. The Index build retains the December 7 preview, in which Kisk and Aion2Index share the ranked Korean component. Choose the build matching the version you used previously. No automatic switch is scheduled.
+- Added Aion2Index as a second source for the ranked Korean component of the December 7 equipment snapshot.
 
 ## v1.1.0 · December 3, 2026
 
