@@ -1,21 +1,12 @@
-# AION 2 Character Folio
+# AION 2 Character Folio v1.3.0
 
 Character Folio helps AION 2 Global players decide **which piece to reroll, which line to replace, and which results to keep**. It reads your equipped gear from the public armory. The class guide shows what other players use. The inspector estimates your next roll when the item and its rules are supported.
 
-**[Download v1.3.0 Index for Windows](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/Aion2CharacterFolio.exe)** · [Classic](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/Aion2CharacterFolioClassic.exe) · [Searchable roll audit](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/AION2_Roll_Audit_v1.3.0.html) · [Changelog](CHANGELOG.md) · [SHA-256](https://github.com/Dioxinn/aion2-character-folio/blob/downloads-v1.3.0/SHA256SUMS.txt)
+**[Download AION 2 Character Folio v1.3.0 for Windows](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/Aion2CharacterFolio.exe)** · [Searchable roll audit](https://github.com/Dioxinn/aion2-character-folio/raw/refs/heads/downloads-v1.3.0/AION2_Roll_Audit_v1.3.0.html) · [Changelog](CHANGELOG.md) · [SHA-256](https://github.com/Dioxinn/aion2-character-folio/blob/downloads-v1.3.0/SHA256SUMS.txt)
 
-Open either executable on 64-bit Windows with the Microsoft Edge WebView2 Runtime installed. Enter your character name, choose your Global region, and select the result on your server. First launch starts with an empty roster. The **Dark mode** switch follows your system appearance until you choose a theme.
+Open `Aion2CharacterFolio.exe` on 64-bit Windows with the Microsoft Edge WebView2 Runtime installed. Enter your character name, choose your Global region, and select the result on your server. First launch starts with an empty roster. The **Dark mode** switch follows your system appearance until you choose a theme.
 
-## Which build should I use?
-
-The v1.3.0 Windows packages are on the [versioned downloads branch](https://github.com/Dioxinn/aion2-character-folio/tree/downloads-v1.3.0). Use the direct links above for this version.
-
-Choose **Index** if you're starting fresh. Choose **Classic** if you want to keep the equipment recommendations from v1.1.0. Both builds share a local profile and include the same Season 2 review and updated Arcana data. Older profiles do not record which build you used.
-
-| Build | Windows download | Automatic Soul Binding recommendations |
-| --- | --- | --- |
-| **Index** | `Aion2CharacterFolio.exe` | December 7 snapshot with Kisk and Aion2Index sharing the ranked Korean component |
-| Classic | `Aion2CharacterFolioClassic.exe` | v1.1.0 snapshot with Kisk supplying the ranked Korean component |
+**Updating?** Close Folio and open the new EXE. The app reuses your local roster, saved priorities and theme.
 
 ## What's new in v1.3.0
 
@@ -62,13 +53,13 @@ The **Class guide** covers Assassin, Brawler, Chanter, Cleric, Gladiator, Ranger
 
 ### Soul Binding and protection
 
-The [December 18 comparison](reference/usage-v1.3.json) includes **843 Global and 457 KR/TW** NotMeter character entries. Brawler accounts for 43 of the Global entries. All eight returning Global classes still include snapshots from before the [December 16 patch](https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2). The ranked Index equipment sample contains 1,915 entries. The later Dec 18 pass matched 1,009 existing values and added four more. The remaining 902 retain their earlier readings. The [earlier Season 2 preview](reference/season2.json) remains available as a historical reference.
+The [December 18 comparison](reference/usage-v1.3.json) includes **843 Global and 457 KR/TW** NotMeter character entries. Brawler accounts for 43 of the Global entries. All eight returning Global classes still include snapshots from before the [December 16 patch](https://aion2.plaync.com/en-us/board/update/view?articleId=6b224500b91033e0fd9468f2). The ranked Aion2Index equipment sample contains 1,915 entries. The later Dec 18 pass matched 1,009 existing values and added four more. The remaining 902 retain their earlier readings. The [earlier Season 2 preview](reference/season2.json) remains available as a historical reference.
 
-Each of three components contributes one third of a Soul Binding score.
+Automatic gear picks use the December 7 snapshot. The December 18 equipment review is available for comparison. Each of three components contributes one third of a Soul Binding score.
 
 1. NotMeter Global PvE usage.
 2. NotMeter KR/TW PvE usage.
-3. Ranked Korean PvE usage. The Index model averages the available Kisk and Aion2Index percentages for that slot and effect. If only one reports a value, it supplies the full third. Classic uses Kisk.
+3. Ranked Korean PvE usage. Folio averages the available Kisk and Aion2Index percentages for that slot and effect. If only one reports a value, it supplies the full third.
 
 If an entire component is missing, the formula assigns it zero points. The missing value still means **unknown**. An observed 0% is a separate result. Standard comparisons rank Global-observed effects in the slot pool and use six preferred lines, or four on bracelets. A preferred line stays protected even below 30%. A line outside those picks also stays protected at 30% or above. The actual item's capacity and your pins can change the plan.
 
@@ -130,14 +121,11 @@ The desktop host keeps roster data in IndexedDB and settings in the private WebV
 
 ## Building from source
 
-Use Windows x64, Windows PowerShell 5.1 or later, Python 3.9 or later, and the Windows .NET Framework 4.x C# compiler. Run one of these commands from the source directory.
+Use Windows x64, Windows PowerShell 5.1 or later, Python 3.9 or later, and the Windows .NET Framework 4.x C# compiler. Run this command from the source directory.
 
 ```powershell
-.\build.ps1 -Baseline v1.1.0      # Classic
-.\build.ps1 -Baseline IndexPreview # Index (default)
+.\build.ps1
 ```
-
-Both commands write the same local executable name. Save a copy before switching builds if you need both.
 
 The build prepares the bundled class and item tables, downloads WebView2 SDK 1.0.1264.42 from NuGet on the first build, verifies the hashes of its three components, and writes `build\Aion2CharacterFolio.exe`. The runtime is a separate Windows prerequisite. [Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
 
@@ -157,13 +145,10 @@ For an offline build, pass `-SdkDirectory` with the extracted SDK. Place the two
 
 ### Running the interface checks
 
-The data and capacity tests require Node.js and Python. Test each build after preparing its data.
+The data and capacity tests require Node.js and Python. Prepare the bundled tables before running the checks.
 
 ```powershell
-python prepare.py --baseline v1.1.0
-node tests/season2.cjs
-node tests/audit.cjs
-python prepare.py --baseline IndexPreview
+python prepare.py
 node tests/season2.cjs
 node tests/audit.cjs
 node tests/imprint-capacity.cjs

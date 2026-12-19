@@ -1,5 +1,4 @@
 """Generate the embedded JavaScript from the published aggregate game tables."""
-import argparse
 import json
 from pathlib import Path
 
@@ -14,15 +13,11 @@ def read_table(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--baseline", choices=("IndexPreview", "v1.1.0"), default="IndexPreview")
-    baseline = parser.parse_args().baseline
     guides = {name: read_table(f"classes/{name}.json") for name in CLASSES}
-    if baseline == "IndexPreview":
-        index_meta = read_table("aion2index-pve.json")
-        for name, meta in index_meta["classes"].items():
-            guides[name]["indexMeta"] = {**meta, "reviewed": index_meta["reviewed"]}
-    # Keep the new observations out of all automatic recommendation inputs.
+    index_meta = read_table("aion2index-pve.json")
+    for name, meta in index_meta["classes"].items():
+        guides[name]["indexMeta"] = {**meta, "reviewed": index_meta["reviewed"]}
+    # The equipment comparison stays separate from automatic gear recommendations.
     preview = read_table("season2.json")
     if set(preview) != set(CLASSES):
         raise ValueError("The Season 2 preview needs all nine class guides.")
@@ -37,7 +32,7 @@ def main():
     payload = {"review": review, "research": research, "pools": pools, "cards": cards,
                "cardItems": read_table("card-items.json"),
                "guides": guides, "equipment": read_table("equipment.json"),
-               "season2": preview, "baseline": baseline}
+               "season2": preview}
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     build = ROOT / "build"
     build.mkdir(exist_ok=True)

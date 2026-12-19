@@ -93,11 +93,7 @@ internal sealed class Desktop : Form {
     };
     internal Desktop(string home) {
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-#if CLASSIC
-        Text="AION 2 Character Folio v1.3.0 (Classic)";
-#else
-        Text="AION 2 Character Folio v1.3.0 (Index)";
-#endif
+        Text="AION 2 Character Folio v1.3.0";
         Size=new Size(1320,900); MinimumSize=new Size(360,480);
         StartPosition=FormStartPosition.CenterScreen; view.Dock=DockStyle.Fill; Controls.Add(view);
         timer.Tick+=(s,e)=>{if(activate.WaitOne(0)) {if(WindowState==FormWindowState.Minimized) WindowState=FormWindowState.Normal; Activate();}};
